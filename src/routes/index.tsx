@@ -65,8 +65,9 @@ function App() {
   const u = currentUser(s);
 
   return (
+    <><Toaster richColors position="top-right" />
     <div className="min-h-screen lg:grid lg:grid-cols-[250px_1fr]">
-      <Toaster richColors position="top-right" />
+
       <aside className={`fixed inset-y-0 left-0 z-40 w-64 bg-ink p-4 text-ink-foreground transition-transform lg:static lg:w-auto lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"} print:hidden`}>
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-2"><div className="flex h-9 w-9 items-center justify-center rounded-md bg-accent text-accent-foreground"><Bug className="h-5 w-5" /></div>
@@ -119,7 +120,7 @@ function App() {
           <p className="mt-8 text-xs text-muted-foreground print:hidden">Perfil atual: {u.perfil}. Leituras de sensores simuladas para demonstração; prontas para conexão a um broker MQTT real.</p>
         </div>
       </main>
-    </div>
+    </div></>
   );
 }
 
