@@ -306,7 +306,7 @@ export function Dispositivos() {
   if (!can("dispositivos", s)) return <Denied />;
   return (
     <div className="space-y-6">
-      <form className="panel grid gap-3 p-5 md:grid-cols-5" onSubmit={(e) => { e.preventDefault(); if (s.sensores.some((x) => x.id === f.id)) return toast.error("ID já existe"); actions.novoSensor({ ...f, nome: f.nome || f.id, x: 20 + Math.random() * 60, y: 20 + Math.random() * 60 }); setF({ ...f, id: "", nome: "" }); toast.success("Dispositivo cadastrado"); }}>
+      <form className="panel grid gap-3 p-5 md:grid-cols-5" onSubmit={(e) => { e.preventDefault(); if (s.sensores.some((x) => x.id === f.id)) { toast.error("ID já existe"); return; } actions.novoSensor({ ...f, nome: f.nome || f.id, x: 20 + Math.random() * 60, y: 20 + Math.random() * 60 }); setF({ ...f, id: "", nome: "" }); toast.success("Dispositivo cadastrado"); }}>
         <div><label className="label">ID do dispositivo</label><input required className="field" value={f.id} onChange={(e) => setF({ ...f, id: e.target.value.toUpperCase() })} placeholder="P021" /></div>
         <div><label className="label">Nome</label><input className="field" value={f.nome} onChange={(e) => setF({ ...f, nome: e.target.value })} /></div>
         <div><label className="label">Área</label><select className="field" value={f.area} onChange={(e) => setF({ ...f, area: e.target.value })}>{s.areas.map((a) => <option key={a}>{a}</option>)}</select></div>

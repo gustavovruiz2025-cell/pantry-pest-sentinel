@@ -12,13 +12,13 @@ export interface Sensor {
 export interface Regra { id: string; tipo: TipoSensor; limiar: number; severidade: Severidade; ativa: boolean }
 export interface Alerta { id: string; sensorId: string; ts: number; severidade: Severidade; msg: string; status: "novo" | "reconhecido" | "convertido" }
 export interface Acao { ts: number; autor: string; texto: string }
-export interface Evidencia { ts: number; autor: string; obs: string; img?: string }
+export interface Evidencia { ts: number; autor: string; obs: string; img?: string | undefined }
 export interface Ocorrencia {
   id: string; titulo: string; area: string; sensorId?: string; praga: string; severidade: Severidade;
   status: "aberta" | "em_atendimento" | "concluida"; responsavel: string; criadaEm: number; concluidaEm?: number;
   acoes: Acao[]; evidencias: Evidencia[];
 }
-export interface Inspecao { id: string; area: string; ts: number; autor: string; conforme: boolean; praga: string; obs: string; sincronizada: boolean; img?: string }
+export interface Inspecao { id: string; area: string; ts: number; autor: string; conforme: boolean; praga: string; obs: string; sincronizada: boolean; img?: string | undefined }
 export interface Auditoria { ts: number; usuario: string; acao: string }
 export interface Usuario { id: string; nome: string; perfil: Perfil; unidade: string }
 export interface Mqtt { ts: number; topic: string; payload: string }
@@ -43,7 +43,7 @@ function seed(): State {
   areas.forEach((area, ai) => {
     for (let i = 0; i < 4; i++) {
       sensores.push({
-        id: `P${String(n).padStart(3, "0")}`, nome: `Ponto ${String(n).padStart(3, "0")}`, area, tipo: tipos[i],
+        id: `P${String(n).padStart(3, "0")}`, nome: `Ponto ${String(n).padStart(3, "0")}`, area, tipo: tipos[i]!,
         x: 12 + i * 24, y: 30 + ((i + ai) % 2) * 40, bateria: 55 + ((n * 7) % 45), online: n !== 14,
         contagem: (n * 3) % 5, temperatura: area === "Câmara Fria" ? 4 : 24 + (n % 4), umidade: 55 + (n % 15), ultimaLeitura: now - n * 60000,
       });
@@ -176,7 +176,7 @@ export function tick(onAlert?: (a: Alerta, s: Sensor) => void) {
   const now = Date.now();
   const sensores = state.sensores.map((s) => ({ ...s }));
   const novos: Alerta[] = []; const msgs: Mqtt[] = [];
-  const picks = [0, 1, 2].map(() => sensores[Math.floor(Math.random() * sensores.length)]);
+  const picks = [0, 1, 2].map(() => sensores[Math.floor(Math.random() * sensores.length)]!);
   for (const s of picks) {
     if (Math.random() < 0.03) s.online = !s.online;
     if (!s.online) continue;
