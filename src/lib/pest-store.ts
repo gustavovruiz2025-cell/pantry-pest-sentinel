@@ -202,7 +202,7 @@ export function tick(onAlert?: (a: Alerta, s: Sensor) => void) {
 export const fmt = (ts: number) => new Date(ts).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 export function toCSV(rows: Record<string, unknown>[]) {
   if (!rows.length) return "";
-  const h = Object.keys(rows[0]);
+  const h = Object.keys(rows[0]!);
   return [h.join(";"), ...rows.map((r) => h.map((k) => `"${String(r[k] ?? "").replace(/"/g, '""')}"`).join(";"))].join("\n");
 }
 export function download(name: string, content: string) {
