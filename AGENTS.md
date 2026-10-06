@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- App state lives in a client-side store (`src/lib/pest-store.ts`) persisted to localStorage, with an IoT simulator standing in for an MQTT broker; why: offline-first demo without a backend yet.
