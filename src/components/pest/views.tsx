@@ -247,7 +247,7 @@ function Detalhe({ o }: { o: Ocorrencia }) {
 function NovaOcorrencia({ onDone }: { onDone: () => void }) {
   const areas = useStore((x) => x.areas);
   const usuarios = useStore((x) => x.usuarios);
-  const [f, setF] = useState({ titulo: "", area: areas[0], praga: PRAGAS[0], severidade: "media" as Severidade, responsavel: "Não atribuído" });
+  const [f, setF] = useState({ titulo: "", area: areas[0]!, praga: PRAGAS[0]!, severidade: "media" as Severidade, responsavel: "Não atribuído" });
   const [img, setImg] = useState<string>();
   return (
     <form className="panel space-y-3 p-5" onSubmit={(e) => { e.preventDefault(); actions.novaOcorrencia(f, img ? { ts: Date.now(), autor: currentUser().nome, obs: "Foto inicial", img } : undefined); toast.success("Ocorrência registrada"); onDone(); }}>
@@ -268,7 +268,7 @@ function NovaOcorrencia({ onDone }: { onDone: () => void }) {
 /* ---------------- INSPEÇÕES (offline) ---------------- */
 export function Inspecoes() {
   const s = useStore((x) => x);
-  const [f, setF] = useState({ area: s.areas[0], conforme: true, praga: "-", obs: "" });
+  const [f, setF] = useState({ area: s.areas[0]!, conforme: true, praga: "-", obs: "" });
   const [img, setImg] = useState<string>();
   const pend = s.inspecoes.filter((i) => !i.sincronizada).length;
   return (
@@ -279,7 +279,7 @@ export function Inspecoes() {
         <div><label className="label">Área inspecionada</label><select className="field" value={f.area} onChange={(e) => setF({ ...f, area: e.target.value })}>{s.areas.map((a) => <option key={a}>{a}</option>)}</select></div>
         <div className="grid grid-cols-2 gap-2">
           <button type="button" className={f.conforme ? "btn-primary" : "btn-ghost"} onClick={() => setF({ ...f, conforme: true, praga: "-" })}>Conforme</button>
-          <button type="button" className={!f.conforme ? "btn-danger" : "btn-ghost"} onClick={() => setF({ ...f, conforme: false, praga: PRAGAS[0] })}>Não conforme</button>
+          <button type="button" className={!f.conforme ? "btn-danger" : "btn-ghost"} onClick={() => setF({ ...f, conforme: false, praga: PRAGAS[0]! })}>Não conforme</button>
         </div>
         {!f.conforme && <div><label className="label">Sinal de praga</label><select className="field" value={f.praga} onChange={(e) => setF({ ...f, praga: e.target.value })}>{PRAGAS.map((p) => <option key={p}>{p}</option>)}</select></div>}
         <div><label className="label">Observações</label><textarea className="field" rows={3} value={f.obs} onChange={(e) => setF({ ...f, obs: e.target.value })} /></div>
@@ -302,7 +302,7 @@ export function Inspecoes() {
 /* ---------------- DISPOSITIVOS ---------------- */
 export function Dispositivos() {
   const s = useStore((x) => x);
-  const [f, setF] = useState({ id: "", nome: "", area: s.areas[0], tipo: "Armadilha luminosa" as TipoSensor });
+  const [f, setF] = useState({ id: "", nome: "", area: s.areas[0]!, tipo: "Armadilha luminosa" as TipoSensor });
   if (!can("dispositivos", s)) return <Denied />;
   return (
     <div className="space-y-6">
