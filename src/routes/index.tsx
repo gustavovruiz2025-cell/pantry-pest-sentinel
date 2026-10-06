@@ -5,7 +5,7 @@ import { Toaster } from "@/components/ui/sonner";
 import {
   Bell, Bug, ClipboardCheck, Cpu, FileText, LayoutDashboard, Map, Menu, ScrollText, SlidersHorizontal, Users, Wifi, WifiOff, X, Play, Pause, RotateCcw,
 } from "lucide-react";
-import { actions, currentUser, loadState, tick, useStore } from "@/lib/pest-store";
+import { actions, currentUser, getState, loadState, tick, useStore } from "@/lib/pest-store";
 import { Alertas, Auditoria, Dashboard, Dispositivos, Inspecoes, Mapa, Ocorrencias, Regras, Relatorios, Usuarios } from "@/components/pest/views";
 
 export const Route = createFileRoute("/")({
@@ -123,4 +123,4 @@ function App() {
   );
 }
 
-function getOffline() { return (window as unknown as { __pg?: boolean }).__pg ?? false; }
+function getOffline() { return getState().offline; }
