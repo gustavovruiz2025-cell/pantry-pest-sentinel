@@ -7,6 +7,8 @@ import {
 } from "lucide-react";
 import { actions, currentUser, getState, loadState, tick, useStore } from "@/lib/pest-store";
 import { Alertas, Auditoria, Dashboard, Dispositivos, Inspecoes, Mapa, Ocorrencias, Regras, Relatorios, Usuarios } from "@/components/pest/views";
+import { Unidades } from "@/components/pest/unidades";
+import { Building2 } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -37,6 +39,7 @@ const NAV = [
   { id: "relatorios", label: "Relatórios", icon: FileText },
   { id: "auditoria", label: "Trilha de auditoria", icon: ScrollText },
   { id: "usuarios", label: "Usuários e perfis", icon: Users },
+  { id: "unidades", label: "Unidades e áreas", icon: Building2 },
 ];
 
 function App() {
@@ -117,6 +120,7 @@ function App() {
           {view === "relatorios" && <Relatorios />}
           {view === "auditoria" && <Auditoria />}
           {view === "usuarios" && <Usuarios />}
+          {view === "unidades" && <Unidades />}
           <p className="mt-8 text-xs text-muted-foreground print:hidden">Perfil atual: {u.perfil}. Leituras de sensores simuladas para demonstração; prontas para conexão a um broker MQTT real.</p>
         </div>
       </main>
