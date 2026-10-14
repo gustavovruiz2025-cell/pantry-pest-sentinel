@@ -185,6 +185,7 @@ export const actions = {
   addUnidade: (nome: string) => {
     if (state.unidades.some((u) => u.nome.toLowerCase() === nome.toLowerCase())) return "Já existe uma unidade com esse nome";
     set((s) => ({ unidades: [...s.unidades, { nome, areas: [] }] }), `Unidade ${nome} cadastrada`);
+    return undefined;
   },
   renomearUnidade: (antigo: string, novo: string) => {
     if (state.unidades.some((u) => u.nome.toLowerCase() === novo.toLowerCase() && u.nome !== antigo)) return "Já existe uma unidade com esse nome";
@@ -193,11 +194,13 @@ export const actions = {
       unidade: s.unidade === antigo ? novo : s.unidade,
       usuarios: s.usuarios.map((u) => (u.unidade === antigo ? { ...u, unidade: novo } : u)),
     }), `Unidade ${antigo} renomeada para ${novo}`);
+    return undefined;
   },
   removerUnidade: (nome: string) => {
     if (state.unidades.length <= 1) return "É preciso manter ao menos uma unidade";
     if (state.unidade === nome) return "Selecione outra unidade antes de excluir a unidade ativa";
     set((s) => ({ unidades: s.unidades.filter((u) => u.nome !== nome) }), `Unidade ${nome} excluída`);
+    return undefined;
   },
   addArea: (unidade: string, area: string) => {
     const u = state.unidades.find((x) => x.nome === unidade)!;
@@ -206,6 +209,7 @@ export const actions = {
       const unidades = s.unidades.map((x) => (x.nome === unidade ? { ...x, areas: [...x.areas, area] } : x));
       return { unidades, areas: s.unidade === unidade ? [...s.areas, area] : s.areas };
     }, `Área ${area} cadastrada em ${unidade}`);
+    return undefined;
   },
   renomearArea: (unidade: string, antiga: string, nova: string) => {
     const u = state.unidades.find((x) => x.nome === unidade)!;
@@ -221,6 +225,7 @@ export const actions = {
         inspecoes: s.inspecoes.map((x) => ({ ...x, area: r(x.area) })),
       };
     }, `Área ${antiga} renomeada para ${nova} (${unidade})`);
+    return undefined;
   },
   removerArea: (unidade: string, area: string) => {
     if (state.unidade === unidade) {
@@ -231,6 +236,7 @@ export const actions = {
       unidades: s.unidades.map((x) => (x.nome === unidade ? { ...x, areas: x.areas.filter((a) => a !== area) } : x)),
       areas: s.unidade === unidade ? s.areas.filter((a) => a !== area) : s.areas,
     }), `Área ${area} excluída de ${unidade}`);
+    return undefined;
   },
 };
 
