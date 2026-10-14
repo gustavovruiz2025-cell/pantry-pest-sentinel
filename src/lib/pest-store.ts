@@ -23,7 +23,9 @@ export interface Auditoria { ts: number; usuario: string; acao: string }
 export interface Usuario { id: string; nome: string; perfil: Perfil; unidade: string }
 export interface Mqtt { ts: number; topic: string; payload: string }
 
+export interface Unidade { nome: string; areas: string[] }
 export interface State {
+  unidades: Unidade[];
   unidade: string; areas: string[]; sensores: Sensor[]; regras: Regra[]; alertas: Alerta[];
   ocorrencias: Ocorrencia[]; inspecoes: Inspecao[]; auditoria: Auditoria[]; usuarios: Usuario[];
   usuarioAtual: string; offline: boolean; mqtt: Mqtt[]; simulando: boolean;
@@ -57,6 +59,7 @@ function seed(): State {
     { id: "u4", nome: "Admin TI", perfil: "Administrador", unidade: "CD São Paulo" },
   ];
   return {
+    unidades: [{ nome: "CD São Paulo", areas: [...areas] }],
     unidade: "CD São Paulo", areas, sensores, usuarios, usuarioAtual: "u1", offline: false, simulando: true, mqtt: [],
     regras: [
       { id: "r1", tipo: "Armadilha luminosa", limiar: 8, severidade: "media", ativa: true },
@@ -90,7 +93,14 @@ function emit() {
 export function loadState() {
   if (loaded || typeof window === "undefined") return;
   loaded = true;
-  try { const raw = localStorage.getItem(KEY); if (raw) state = { ...seed(), ...JSON.parse(raw) }; } catch { /* ignore */ }
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      state = { ...seed(), ...p };
+      if (!p.unidades) state.unidades = [{ nome: state.unidade, areas: [...state.areas] }];
+    }
+  } catch { /* ignore */ }
   emit();
 }
 export function useStore<T>(sel: (s: State) => T): T {
@@ -111,6 +121,7 @@ export const PERMS: Record<string, Perfil[]> = {
   regras: ["Administrador"],
   dispositivos: ["Administrador", "Gestor"],
   usuarios: ["Administrador"],
+  unidades: ["Administrador"],
   atribuir: ["Administrador", "Gestor"],
   concluir: ["Administrador", "Gestor", "Técnico"],
 };
@@ -168,6 +179,59 @@ export const actions = {
   removerSensor: (id: string) => set((s) => ({ sensores: s.sensores.filter((x) => x.id !== id) }), `Dispositivo ${id} removido`),
   setPerfil: (id: string, perfil: Perfil) => set((s) => ({ usuarios: s.usuarios.map((u) => (u.id === id ? { ...u, perfil } : u)) }), `Perfil de usuário alterado para ${perfil}`),
   novoUsuario: (nome: string, perfil: Perfil) => set((s) => ({ usuarios: [...s.usuarios, { id: `u${Date.now()}`, nome, perfil, unidade: s.unidade }] }), `Usuário ${nome} criado`),
+
+  // ---- RF01: Unidades e áreas ----
+  selecionarUnidade: (nome: string) => set((s) => ({ unidade: nome, areas: [...(s.unidades.find((u) => u.nome === nome)?.areas ?? [])] }), `Unidade ativa: ${nome}`),
+  addUnidade: (nome: string) => {
+    if (state.unidades.some((u) => u.nome.toLowerCase() === nome.toLowerCase())) return "Já existe uma unidade com esse nome";
+    set((s) => ({ unidades: [...s.unidades, { nome, areas: [] }] }), `Unidade ${nome} cadastrada`);
+  },
+  renomearUnidade: (antigo: string, novo: string) => {
+    if (state.unidades.some((u) => u.nome.toLowerCase() === novo.toLowerCase() && u.nome !== antigo)) return "Já existe uma unidade com esse nome";
+    set((s) => ({
+      unidades: s.unidades.map((u) => (u.nome === antigo ? { ...u, nome: novo } : u)),
+      unidade: s.unidade === antigo ? novo : s.unidade,
+      usuarios: s.usuarios.map((u) => (u.unidade === antigo ? { ...u, unidade: novo } : u)),
+    }), `Unidade ${antigo} renomeada para ${novo}`);
+  },
+  removerUnidade: (nome: string) => {
+    if (state.unidades.length <= 1) return "É preciso manter ao menos uma unidade";
+    if (state.unidade === nome) return "Selecione outra unidade antes de excluir a unidade ativa";
+    set((s) => ({ unidades: s.unidades.filter((u) => u.nome !== nome) }), `Unidade ${nome} excluída`);
+  },
+  addArea: (unidade: string, area: string) => {
+    const u = state.unidades.find((x) => x.nome === unidade)!;
+    if (u.areas.some((a) => a.toLowerCase() === area.toLowerCase())) return "Essa área já existe nesta unidade";
+    set((s) => {
+      const unidades = s.unidades.map((x) => (x.nome === unidade ? { ...x, areas: [...x.areas, area] } : x));
+      return { unidades, areas: s.unidade === unidade ? [...s.areas, area] : s.areas };
+    }, `Área ${area} cadastrada em ${unidade}`);
+  },
+  renomearArea: (unidade: string, antiga: string, nova: string) => {
+    const u = state.unidades.find((x) => x.nome === unidade)!;
+    if (u.areas.some((a) => a.toLowerCase() === nova.toLowerCase() && a !== antiga)) return "Essa área já existe nesta unidade";
+    set((s) => {
+      const r = (a: string) => (a === antiga ? nova : a);
+      const unidades = s.unidades.map((x) => (x.nome === unidade ? { ...x, areas: x.areas.map(r) } : x));
+      if (s.unidade !== unidade) return { unidades };
+      return {
+        unidades, areas: s.areas.map(r),
+        sensores: s.sensores.map((x) => ({ ...x, area: r(x.area) })),
+        ocorrencias: s.ocorrencias.map((x) => ({ ...x, area: r(x.area) })),
+        inspecoes: s.inspecoes.map((x) => ({ ...x, area: r(x.area) })),
+      };
+    }, `Área ${antiga} renomeada para ${nova} (${unidade})`);
+  },
+  removerArea: (unidade: string, area: string) => {
+    if (state.unidade === unidade) {
+      const n = state.sensores.filter((x) => x.area === area).length;
+      if (n > 0) return `Remova ou mova os ${n} dispositivo(s) desta área antes de excluí-la`;
+    }
+    set((s) => ({
+      unidades: s.unidades.map((x) => (x.nome === unidade ? { ...x, areas: x.areas.filter((a) => a !== area) } : x)),
+      areas: s.unidade === unidade ? s.areas.filter((a) => a !== area) : s.areas,
+    }), `Área ${area} excluída de ${unidade}`);
+  },
 };
 
 // ---- Simulador IoT (substitui o broker MQTT na demonstração) ----
