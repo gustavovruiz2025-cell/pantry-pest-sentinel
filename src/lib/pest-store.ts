@@ -8,6 +8,7 @@ export interface Sensor {
   id: string; nome: string; area: string; tipo: TipoSensor;
   x: number; y: number; bateria: number; online: boolean;
   contagem: number; temperatura: number; umidade: number; ultimaLeitura: number;
+  referencia?: string; instalacao?: string; responsavel?: string;
 }
 export interface Regra { id: string; tipo: TipoSensor; limiar: number; severidade: Severidade; ativa: boolean }
 export interface Alerta { id: string; sensorId: string; ts: number; severidade: Severidade; msg: string; status: "novo" | "reconhecido" | "convertido" }
@@ -177,6 +178,7 @@ export const actions = {
   novoSensor: (sn: Omit<Sensor, "bateria" | "online" | "contagem" | "temperatura" | "umidade" | "ultimaLeitura">) => set((s) => ({ sensores: [...s.sensores, { ...sn, bateria: 100, online: true, contagem: 0, temperatura: 24, umidade: 60, ultimaLeitura: Date.now() }] }), `Dispositivo ${sn.id} cadastrado`),
   manutencao: (id: string) => set((s) => ({ sensores: s.sensores.map((x) => (x.id === id ? { ...x, bateria: 100, online: true, contagem: 0 } : x)) }), `Manutenção/troca do dispositivo ${id}`),
   removerSensor: (id: string) => set((s) => ({ sensores: s.sensores.filter((x) => x.id !== id) }), `Dispositivo ${id} removido`),
+  editarSensor: (id: string, p: Partial<Sensor>) => set((s) => ({ sensores: s.sensores.map((x) => (x.id === id ? { ...x, ...p, id } : x)) }), `Dispositivo ${id} editado`),
   setPerfil: (id: string, perfil: Perfil) => set((s) => ({ usuarios: s.usuarios.map((u) => (u.id === id ? { ...u, perfil } : u)) }), `Perfil de usuário alterado para ${perfil}`),
   novoUsuario: (nome: string, perfil: Perfil) => set((s) => ({ usuarios: [...s.usuarios, { id: `u${Date.now()}`, nome, perfil, unidade: s.unidade }] }), `Usuário ${nome} criado`),
 

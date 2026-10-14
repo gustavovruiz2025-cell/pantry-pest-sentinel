@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Battery, Camera, CheckCircle2, Download, Printer, Radio, Repeat, Plus, Wrench, Trash2, WifiOff } from "lucide-react";
+import { Battery, Camera, CheckCircle2, Download, Pencil, Printer, Radio, Repeat, Plus, Wrench, Trash2, WifiOff } from "lucide-react";
 import {
   actions, can, currentUser, download, fmt, PRAGAS, readImage, reincidentes, slaStatus, SLA_HORAS, toCSV, useStore,
   type Ocorrencia, type Perfil, type Severidade, type TipoSensor,
@@ -302,23 +302,57 @@ export function Inspecoes() {
 /* ---------------- DISPOSITIVOS ---------------- */
 export function Dispositivos() {
   const s = useStore((x) => x);
-  const [f, setF] = useState({ id: "", nome: "", area: s.areas[0]!, tipo: "Armadilha luminosa" as TipoSensor });
+  const blank = () => ({ id: "", nome: "", area: s.areas[0] ?? "", tipo: "Armadilha luminosa" as TipoSensor, x: 50, y: 50, referencia: "", instalacao: new Date().toISOString().slice(0, 10), responsavel: "" });
+  const [f, setF] = useState(blank);
+  const [editId, setEditId] = useState<string | null>(null);
   if (!can("dispositivos", s)) return <Denied />;
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (editId) { actions.editarSensor(editId, { ...f, nome: f.nome || editId }); toast.success("Dispositivo atualizado"); }
+    else {
+      if (s.sensores.some((x) => x.id === f.id)) { toast.error("ID já existe"); return; }
+      actions.novoSensor({ ...f, nome: f.nome || f.id }); toast.success("Dispositivo cadastrado");
+    }
+    setEditId(null); setF(blank());
+  };
+  const editar = (x: (typeof s.sensores)[number]) => {
+    setEditId(x.id);
+    setF({ id: x.id, nome: x.nome, area: x.area, tipo: x.tipo, x: x.x, y: x.y, referencia: x.referencia ?? "", instalacao: x.instalacao ?? "", responsavel: x.responsavel ?? "" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
   return (
     <div className="space-y-6">
-      <form className="panel grid gap-3 p-5 md:grid-cols-5" onSubmit={(e) => { e.preventDefault(); if (s.sensores.some((x) => x.id === f.id)) { toast.error("ID já existe"); return; } actions.novoSensor({ ...f, nome: f.nome || f.id, x: 20 + Math.random() * 60, y: 20 + Math.random() * 60 }); setF({ ...f, id: "", nome: "" }); toast.success("Dispositivo cadastrado"); }}>
-        <div><label className="label">ID do dispositivo</label><input required className="field" value={f.id} onChange={(e) => setF({ ...f, id: e.target.value.toUpperCase() })} placeholder="P021" /></div>
-        <div><label className="label">Nome</label><input className="field" value={f.nome} onChange={(e) => setF({ ...f, nome: e.target.value })} /></div>
-        <div><label className="label">Área</label><select className="field" value={f.area} onChange={(e) => setF({ ...f, area: e.target.value })}>{s.areas.map((a) => <option key={a}>{a}</option>)}</select></div>
-        <div><label className="label">Tipo</label><select className="field" value={f.tipo} onChange={(e) => setF({ ...f, tipo: e.target.value as TipoSensor })}>{s.regras.map((r) => <option key={r.tipo}>{r.tipo}</option>)}</select></div>
-        <div className="flex items-end"><button className="btn-primary w-full"><Plus className="h-4 w-4" /> Cadastrar</button></div>
+      <form className="panel grid gap-4 p-5 lg:grid-cols-[1fr_320px]" onSubmit={submit}>
+        <div className="grid gap-3 md:grid-cols-2">
+          <div className="md:col-span-2 font-semibold">{editId ? `Editando ${editId}` : "Novo ponto de monitoramento"}</div>
+          <div><label className="label">ID do dispositivo</label><input required disabled={!!editId} className="field" value={f.id} onChange={(e) => setF({ ...f, id: e.target.value.toUpperCase() })} placeholder="P021" /></div>
+          <div><label className="label">Nome</label><input className="field" value={f.nome} onChange={(e) => setF({ ...f, nome: e.target.value })} /></div>
+          <div><label className="label">Área</label><select className="field" value={f.area} onChange={(e) => setF({ ...f, area: e.target.value })}>{s.areas.map((a) => <option key={a}>{a}</option>)}</select></div>
+          <div><label className="label">Tipo</label><select className="field" value={f.tipo} onChange={(e) => setF({ ...f, tipo: e.target.value as TipoSensor })}>{s.regras.map((r) => <option key={r.tipo}>{r.tipo}</option>)}</select></div>
+          <div className="md:col-span-2"><label className="label">Ponto de referência</label><input className="field" value={f.referencia} onChange={(e) => setF({ ...f, referencia: e.target.value })} placeholder="Ex.: pilar 3, ao lado da porta de carga" /></div>
+          <div><label className="label">Data de instalação</label><input type="date" className="field" value={f.instalacao} onChange={(e) => setF({ ...f, instalacao: e.target.value })} /></div>
+          <div><label className="label">Responsável</label><select className="field" value={f.responsavel} onChange={(e) => setF({ ...f, responsavel: e.target.value })}><option value="">—</option>{s.usuarios.map((u) => <option key={u.id}>{u.nome}</option>)}</select></div>
+          <div className="md:col-span-2 flex gap-2">
+            <button className="btn-primary"><Plus className="h-4 w-4" /> {editId ? "Salvar alterações" : "Cadastrar"}</button>
+            {editId && <button type="button" className="btn-ghost" onClick={() => { setEditId(null); setF(blank()); }}>Cancelar</button>}
+          </div>
+        </div>
+        <div>
+          <label className="label">Posição na planta (clique para escolher)</label>
+          <div className="relative aspect-[4/3] w-full cursor-crosshair overflow-hidden rounded-md border border-border bg-muted/30"
+            onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setF({ ...f, x: Math.round(((e.clientX - r.left) / r.width) * 100), y: Math.round(((e.clientY - r.top) / r.height) * 100) }); }}>
+            {s.sensores.filter((x) => x.id !== editId).map((x) => <span key={x.id} className="absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-muted-foreground/50" style={{ left: `${x.x}%`, top: `${x.y}%` }} />)}
+            <span className="absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-background bg-primary" style={{ left: `${f.x}%`, top: `${f.y}%` }} />
+          </div>
+          <div className="mt-1 font-mono text-xs text-muted-foreground">x {f.x}% · y {f.y}%</div>
+        </div>
       </form>
       <div className="panel overflow-x-auto">
-        <table className="table-x"><thead><tr><th>ID</th><th>Tipo</th><th>Área</th><th>Status</th><th>Bateria</th><th>Última leitura</th><th></th></tr></thead>
+        <table className="table-x"><thead><tr><th>ID</th><th>Tipo</th><th>Área</th><th>Referência</th><th>Instalação</th><th>Responsável</th><th>Status</th><th>Bateria</th><th>Última leitura</th><th></th></tr></thead>
           <tbody>{s.sensores.map((x) => (
-            <tr key={x.id}><td className="font-mono font-semibold">{x.id}</td><td>{x.tipo}</td><td>{x.area}</td><td>{x.online ? <span className="tag-ok">online</span> : <span className="tag-bad">offline</span>}</td>
+            <tr key={x.id}><td className="font-mono font-semibold">{x.id}</td><td>{x.tipo}</td><td>{x.area}</td><td className="text-xs">{x.referencia || "-"}</td><td className="text-xs">{x.instalacao ? new Date(x.instalacao + "T00:00").toLocaleDateString("pt-BR") : "-"}</td><td className="text-xs">{x.responsavel || "-"}</td><td>{x.online ? <span className="tag-ok">online</span> : <span className="tag-bad">offline</span>}</td>
               <td><span className={`inline-flex items-center gap-1 ${x.bateria < 30 ? "text-destructive" : ""}`}><Battery className="h-4 w-4" />{x.bateria}%</span></td><td>{fmt(x.ultimaLeitura)}</td>
-              <td className="whitespace-nowrap"><button className="btn-ghost px-2 py-1" title="Manutenção" onClick={() => actions.manutencao(x.id)}><Wrench className="h-4 w-4" /></button> <button className="btn-ghost px-2 py-1" title="Remover" onClick={() => actions.removerSensor(x.id)}><Trash2 className="h-4 w-4" /></button></td></tr>
+              <td className="whitespace-nowrap"><button className="btn-ghost px-2 py-1" title="Editar" onClick={() => editar(x)}><Pencil className="h-4 w-4" /></button> <button className="btn-ghost px-2 py-1" title="Manutenção" onClick={() => actions.manutencao(x.id)}><Wrench className="h-4 w-4" /></button> <button className="btn-ghost px-2 py-1" title="Remover" onClick={() => actions.removerSensor(x.id)}><Trash2 className="h-4 w-4" /></button></td></tr>
           ))}</tbody></table>
       </div>
     </div>
