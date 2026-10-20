@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
@@ -9,6 +9,8 @@ import { actions, currentUser, getState, loadState, tick, useStore } from "@/lib
 import { Alertas, Auditoria, Dashboard, Dispositivos, Inspecoes, Mapa, Ocorrencias, Regras, Relatorios, Usuarios } from "@/components/pest/views";
 import { Unidades } from "@/components/pest/unidades";
 import { Building2 } from "lucide-react";
+import { Activity } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -85,6 +87,7 @@ function App() {
               {n.id === "inspecoes" && pend > 0 && <span className="rounded bg-warning px-1.5 font-mono text-[10px] text-accent-foreground">{pend}</span>}
             </button>
           ))}
+          <Button variant="ghost" asChild className="nav-item justify-start font-normal"><Link to="/disponibilidade"><Activity className="h-4 w-4" />Disponibilidade · RNF01</Link></Button>
         </nav>
         <div className="mt-6 space-y-2 border-t border-ink-foreground/15 pt-4 text-xs">
           <div className="font-mono uppercase tracking-widest opacity-60">Simulador IoT</div>

@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - App state lives in a client-side store (`src/lib/pest-store.ts`) persisted to localStorage, with an IoT simulator standing in for an MQTT broker; why: offline-first demo without a backend yet.
+- Availability simulation uses a browser-safe calculation module and a dedicated content route; why: deterministic scenarios can be tested without representing simulated records as production monitoring.
