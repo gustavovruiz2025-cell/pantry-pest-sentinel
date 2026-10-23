@@ -245,30 +245,35 @@ export const actions = {
 // ---- Simulador IoT (substitui o broker MQTT na demonstração) ----
 export function tick(onAlert?: (a: Alerta, s: Sensor) => void) {
   if (!state.simulando) return;
-  const now = Date.now();
-  const sensores = state.sensores.map((s) => ({ ...s }));
+  state = simulateIoTCycle(state, Date.now(), Math.random, onAlert);
+  emit();
+}
+
+// Shared by the operational simulator and isolated local capacity checks.
+export function simulateIoTCycle(input: State, now: number, random: () => number, onAlert?: (a: Alerta, s: Sensor) => void): State {
+  const sensores = input.sensores.map((s) => ({ ...s }));
   const novos: Alerta[] = []; const msgs: Mqtt[] = [];
-  const picks = [0, 1, 2].map(() => sensores[Math.floor(Math.random() * sensores.length)]!);
+  const picks = [0, 1, 2].map(() => sensores[Math.floor(random() * sensores.length)]);
   for (const s of picks) {
-    if (Math.random() < 0.03) s.online = !s.online;
+    if (!s) continue;
+    if (random() < 0.03) s.online = !s.online;
     if (!s.online) continue;
-    s.bateria = Math.max(0, +(s.bateria - Math.random() * 0.4).toFixed(1));
+    s.bateria = Math.max(0, +(s.bateria - random() * 0.4).toFixed(1));
     s.ultimaLeitura = now;
-    if (s.tipo === "Ambiental (T/UR)") s.umidade = Math.min(95, Math.max(40, Math.round(s.umidade + (Math.random() * 6 - 2.6))));
-    else if (Math.random() < (s.tipo === "Estação de roedor" ? 0.06 : 0.45)) s.contagem += 1;
+    if (s.tipo === "Ambiental (T/UR)") s.umidade = Math.min(95, Math.max(40, Math.round(s.umidade + (random() * 6 - 2.6))));
+    else if (random() < (s.tipo === "Estação de roedor" ? 0.06 : 0.45)) s.contagem += 1;
     const valor = s.tipo === "Ambiental (T/UR)" ? s.umidade : s.contagem;
-    msgs.push({ ts: now, topic: `pest/${state.unidade.replace(/\s/g, "").toLowerCase()}/${s.id}/telemetry`, payload: JSON.stringify({ v: valor, bat: s.bateria, t: s.temperatura }) });
-    const regra = state.regras.find((r) => r.tipo === s.tipo && r.ativa);
-    const aberto = state.alertas.some((a) => a.sensorId === s.id && a.status === "novo");
-    if (regra && valor >= regra.limiar && !aberto && !state.offline) {
-      const a: Alerta = { id: `A-${1000 + state.alertas.length + novos.length + 1}`, sensorId: s.id, ts: now, severidade: regra.severidade, status: "novo", msg: s.tipo === "Ambiental (T/UR)" ? `Umidade elevada (${valor}%) favorece infestação` : s.tipo === "Estação de roedor" ? "Captura em estação de roedor" : `Contagem de insetos acima do limiar (${valor})` };
+    msgs.push({ ts: now, topic: `pest/${input.unidade.replace(/\s/g, "").toLowerCase()}/${s.id}/telemetry`, payload: JSON.stringify({ v: valor, bat: s.bateria, t: s.temperatura }) });
+    const regra = input.regras.find((r) => r.tipo === s.tipo && r.ativa);
+    const aberto = input.alertas.some((a) => a.sensorId === s.id && a.status === "novo");
+    if (regra && valor >= regra.limiar && !aberto && !input.offline) {
+      const a: Alerta = { id: `A-${1000 + input.alertas.length + novos.length + 1}`, sensorId: s.id, ts: now, severidade: regra.severidade, status: "novo", msg: s.tipo === "Ambiental (T/UR)" ? `Umidade elevada (${valor}%) favorece infestação` : s.tipo === "Estação de roedor" ? "Captura em estação de roedor" : `Contagem de insetos acima do limiar (${valor})` };
       novos.push(a); onAlert?.(a, s);
       if (s.tipo !== "Ambiental (T/UR)") s.contagem = 0;
     }
   }
-  state = { ...state, sensores, alertas: [...novos, ...state.alertas].slice(0, 300), mqtt: [...msgs, ...state.mqtt].slice(0, 40) };
-  if (novos.length) state.auditoria = [...novos.map((a) => ({ ts: now, usuario: "Sistema IoT", acao: `Alerta ${a.id} gerado (${a.sensorId})` })), ...state.auditoria];
-  emit();
+  return { ...input, sensores, alertas: [...novos, ...input.alertas].slice(0, 300), mqtt: [...msgs, ...input.mqtt].slice(0, 40),
+    auditoria: novos.length ? [...novos.map((a) => ({ ts: now, usuario: "Sistema IoT", acao: `Alerta ${a.id} gerado (${a.sensorId})` })), ...input.auditoria] : input.auditoria };
 }
 
 export const fmt = (ts: number) => new Date(ts).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
