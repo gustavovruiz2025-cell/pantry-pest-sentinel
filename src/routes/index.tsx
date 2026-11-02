@@ -9,7 +9,7 @@ import { actions, currentUser, getState, loadState, tick, useStore } from "@/lib
 import { Alertas, Auditoria, Dashboard, Dispositivos, Inspecoes, Mapa, Ocorrencias, Regras, Relatorios, Usuarios } from "@/components/pest/views";
 import { Unidades } from "@/components/pest/unidades";
 import { Building2 } from "lucide-react";
-import { Activity, Gauge, TrendingUp } from "lucide-react";
+import { Activity, Gauge, ShieldCheck, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
@@ -90,6 +90,7 @@ function App() {
           <Button variant="ghost" asChild className="nav-item justify-start font-normal"><Link to="/disponibilidade"><Activity className="h-4 w-4" />Disponibilidade · RNF01</Link></Button>
           <Button variant="ghost" asChild className="nav-item justify-start font-normal"><Link to="/performance"><Gauge className="h-4 w-4" />Performance · RNF02</Link></Button>
           <Button variant="ghost" asChild className="nav-item justify-start font-normal"><Link to="/escalabilidade"><TrendingUp className="h-4 w-4" />Escalabilidade · RNF04</Link></Button>
+          <Button variant="ghost" asChild className="nav-item justify-start font-normal"><Link to="/requisitos"><ShieldCheck className="h-4 w-4" />Segurança e mais · RNF05–12</Link></Button>
         </nav>
         <div className="mt-6 space-y-2 border-t border-ink-foreground/15 pt-4 text-xs">
           <div className="font-mono uppercase tracking-widest opacity-60">Simulador IoT</div>
