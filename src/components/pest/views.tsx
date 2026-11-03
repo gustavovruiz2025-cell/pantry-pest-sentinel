@@ -47,7 +47,7 @@ export function Dashboard({ go }: { go: (v: string) => void }) {
         <Kpi label="Rastreabilidade" value={`${rastreio}%`} hint="meta ≥ 95%" tone={rastreio >= 95 ? "text-success" : "text-accent-foreground"} />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-6 [&>*]:min-w-0 lg:grid-cols-3">
         <div className="panel p-5 lg:col-span-2">
           <div className="flex items-center justify-between"><div className="panel-title">Eventos por área</div><button className="text-xs underline" onClick={() => go("mapa")}>ver planta</button></div>
           <div className="mt-4 space-y-3">
@@ -70,7 +70,7 @@ export function Dashboard({ go }: { go: (v: string) => void }) {
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 [&>*]:min-w-0 lg:grid-cols-2">
         <div className="panel p-5">
           <div className="flex items-center justify-between"><div className="panel-title">Alertas recentes</div><button className="text-xs underline" onClick={() => go("alertas")}>todos</button></div>
           <ul className="mt-3 divide-y">{s.alertas.slice(0, 6).map((a) => (
@@ -96,7 +96,7 @@ export function Mapa() {
   const sensor = s.sensores.find((x) => x.id === sel);
   const alertando = new Set(s.alertas.filter((a) => a.status === "novo").map((a) => a.sensorId));
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+    <div className="grid gap-6 [&>*]:min-w-0 lg:grid-cols-[1fr_320px]">
       <div className="grid gap-4 sm:grid-cols-2">
         {s.areas.map((area) => (
           <div key={area} className="panel overflow-hidden">
@@ -178,7 +178,7 @@ export function Ocorrencias() {
   const list = filtro === "abertas" ? s.ocorrencias.filter((o) => o.status !== "concluida") : s.ocorrencias;
   const oc = s.ocorrencias.find((o) => o.id === sel);
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_420px]">
+    <div className="grid gap-6 [&>*]:min-w-0 lg:grid-cols-[1fr_420px]">
       <div className="space-y-3">
         <div className="flex flex-wrap gap-2">
           <button className={filtro === "abertas" ? "btn-primary" : "btn-ghost"} onClick={() => setFiltro("abertas")}>Em aberto</button>
@@ -272,7 +272,7 @@ export function Inspecoes() {
   const [img, setImg] = useState<string>();
   const pend = s.inspecoes.filter((i) => !i.sincronizada).length;
   return (
-    <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
+    <div className="grid gap-6 [&>*]:min-w-0 lg:grid-cols-[380px_1fr]">
       <form className="panel h-fit space-y-3 p-5" onSubmit={(e) => { e.preventDefault(); actions.novaInspecao({ ...f, img }); setF({ ...f, obs: "", praga: "-", conforme: true }); setImg(undefined); toast.success(s.offline ? "Salva no aparelho — será sincronizada" : "Inspeção registrada"); }}>
         <div className="text-lg font-semibold">Registrar inspeção</div>
         {s.offline && <div className="flex items-center gap-2 rounded-md bg-warning/20 p-2 text-xs"><WifiOff className="h-4 w-4" /> Sem conexão: os dados ficam salvos no aparelho.</div>}
