@@ -57,9 +57,10 @@ export const API_ENDPOINTS = [
   { metodo: "POST", caminho: "/api/v1/ocorrencias", descricao: "Cria ocorrência" },
   { metodo: "GET", caminho: "/api/v1/inspecoes", descricao: "Lista inspeções" },
 ] as const;
-export function openApiSpec() {
+export type Endpoint = { metodo: string; caminho: string; descricao: string };
+export function openApiSpec(endpoints: readonly Endpoint[] = API_ENDPOINTS) {
   const paths: Record<string, Record<string, unknown>> = {};
-  for (const e of API_ENDPOINTS) (paths[e.caminho] ??= {})[e.metodo.toLowerCase()] = { summary: e.descricao, responses: { "200": { description: "OK", content: { "application/json": {} } } } };
+  for (const e of endpoints) (paths[e.caminho] ??= {})[e.metodo.toLowerCase()] = { summary: e.descricao, responses: { "200": { description: "OK", content: { "application/json": {} } } } };
   return { openapi: "3.0.3", info: { title: "PestGuard IoT API (SIMULAÇÃO)", version: "1.0.0" }, paths };
 }
 

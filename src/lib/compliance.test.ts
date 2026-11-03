@@ -25,6 +25,7 @@ describe("RNF05–RNF12 simulados", () => {
   });
   it("RNF10 gera OpenAPI e RNF11 minimiza nomes", () => {
     expect(openApiSpec().openapi).toBe("3.0.3");
+    expect(openApiSpec([{ metodo: "DELETE", caminho: "/api/v1/x", descricao: "d" }]).paths["/api/v1/x"]).toHaveProperty("delete");
     expect(maskName("Ana Ribeiro")).toBe("Ana R.");
   });
   it("RNF12 entrega todas as mensagens com reconexão", () => {
