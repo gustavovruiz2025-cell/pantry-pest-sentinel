@@ -13,7 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as DisponibilidadeRouteImport } from './routes/disponibilidade'
 import { Route as EscalabilidadeRouteImport } from './routes/escalabilidade'
 import { Route as PerformanceRouteImport } from './routes/performance'
-import { Route as RequisitosRouteImport } from './routes/requisitos'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -35,25 +34,18 @@ const PerformanceRoute = PerformanceRouteImport.update({
   path: '/performance',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RequisitosRoute = RequisitosRouteImport.update({
-  id: '/requisitos',
-  path: '/requisitos',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/disponibilidade': typeof DisponibilidadeRoute
   '/escalabilidade': typeof EscalabilidadeRoute
   '/performance': typeof PerformanceRoute
-  '/requisitos': typeof RequisitosRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/disponibilidade': typeof DisponibilidadeRoute
   '/escalabilidade': typeof EscalabilidadeRoute
   '/performance': typeof PerformanceRoute
-  '/requisitos': typeof RequisitosRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -61,30 +53,13 @@ export interface FileRoutesById {
   '/disponibilidade': typeof DisponibilidadeRoute
   '/escalabilidade': typeof EscalabilidadeRoute
   '/performance': typeof PerformanceRoute
-  '/requisitos': typeof RequisitosRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    | '/'
-    | '/disponibilidade'
-    | '/escalabilidade'
-    | '/performance'
-    | '/requisitos'
+  fullPaths: '/' | '/disponibilidade' | '/escalabilidade' | '/performance'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/'
-    | '/disponibilidade'
-    | '/escalabilidade'
-    | '/performance'
-    | '/requisitos'
-  id:
-    | '__root__'
-    | '/'
-    | '/disponibilidade'
-    | '/escalabilidade'
-    | '/performance'
-    | '/requisitos'
+  to: '/' | '/disponibilidade' | '/escalabilidade' | '/performance'
+  id: '__root__' | '/' | '/disponibilidade' | '/escalabilidade' | '/performance'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -92,7 +67,6 @@ export interface RootRouteChildren {
   DisponibilidadeRoute: typeof DisponibilidadeRoute
   EscalabilidadeRoute: typeof EscalabilidadeRoute
   PerformanceRoute: typeof PerformanceRoute
-  RequisitosRoute: typeof RequisitosRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -125,13 +99,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PerformanceRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/requisitos': {
-      id: '/requisitos'
-      path: '/requisitos'
-      fullPath: '/requisitos'
-      preLoaderRoute: typeof RequisitosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -140,7 +107,6 @@ const rootRouteChildren: RootRouteChildren = {
   DisponibilidadeRoute: DisponibilidadeRoute,
   EscalabilidadeRoute: EscalabilidadeRoute,
   PerformanceRoute: PerformanceRoute,
-  RequisitosRoute: RequisitosRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
