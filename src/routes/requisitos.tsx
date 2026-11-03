@@ -83,7 +83,7 @@ function Requisitos() {
 
     <div className="mb-6 flex flex-wrap gap-3"><Button onClick={exportCsv}><Download /> Exportar resumo CSV</Button><Button variant="outline" onClick={exportApi}><Download /> Baixar OpenAPI (JSON)</Button></div>
 
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid gap-4 [&>*]:min-w-0 lg:grid-cols-2">
       <Card id="RNF05" title="Criptografia">
         <label className="flex items-center gap-2">Versão TLS negociada:
           <select className="rounded border bg-background px-2 py-1" value={tls} onChange={(e) => setTls(+e.target.value)}>
@@ -98,7 +98,7 @@ function Requisitos() {
       <Card id="RNF07" title="Rastreabilidade">
         <p>Cada registro guarda o código do anterior; qualquer alteração quebra a corrente.</p>
         <div className="overflow-x-auto"><table className="table-x"><thead><tr><th>Usuário</th><th>Ação</th><th>Código</th></tr></thead>
-          <tbody>{chain.rows.map((r, i) => <tr key={i} className={chain.result.brokenAt === i ? "text-destructive" : ""}><td>{r.usuario}</td><td>{r.acao}</td><td className="font-mono">{r.hash}</td></tr>)}</tbody></table></div>
+          <tbody>{chain.rows.map((r, i) => <tr key={i} className={chain.result.brokenAt === i ? "text-destructive" : ""}><td>{r.usuario}</td><td>{r.acao}</td><td className="font-mono break-all">{r.hash}</td></tr>)}</tbody></table></div>
         <Button variant="outline" size="sm" onClick={() => setTampered((t) => !t)}>{tampered ? "Restaurar registro" : "Simular adulteração"}</Button>
         {!chain.result.ok && <p role="alert" className="text-destructive">Adulteração detectada no registro {chain.result.brokenAt + 1}.</p>}
       </Card>
