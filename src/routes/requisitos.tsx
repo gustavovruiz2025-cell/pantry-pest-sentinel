@@ -110,7 +110,7 @@ function Requisitos() {
         <ul className="list-disc pl-5">{VIEWPORTS.map((v) => <li key={v.nome}>{v.nome} ({v.largura}px): {layoutFor(v.largura)}</li>)}</ul>
       </Card>
       <Card id="RNF10" title="API">
-        <div className="overflow-x-auto"><table className="table-x"><tbody>{API_ENDPOINTS.map((e) => <tr key={e.caminho + e.metodo}><td className="font-mono">{e.metodo}</td><td className="font-mono">{e.caminho}</td><td>{e.descricao}</td></tr>)}</tbody></table></div>
+        <div className="overflow-x-auto"><table className="table-x"><tbody>{API_ENDPOINTS.map((e) => <tr key={e.caminho + e.metodo}><td className="font-mono">{e.metodo}</td><td className="font-mono break-all">{e.caminho}</td><td>{e.descricao}</td></tr>)}</tbody></table></div>
         <p className="text-muted-foreground">Respostas em JSON; especificação OpenAPI 3.0 disponível para download.</p>
       </Card>
       <Card id="RNF11" title="LGPD">
