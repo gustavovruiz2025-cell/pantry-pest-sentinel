@@ -10,76 +10,80 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AcessoRouteImport } from './routes/acesso'
-import { Route as ApiRestRouteImport } from './routes/api-rest'
-import { Route as DisponibilidadeRouteImport } from './routes/disponibilidade'
-import { Route as EscalabilidadeRouteImport } from './routes/escalabilidade'
-import { Route as LogsImutaveisRouteImport } from './routes/logs-imutaveis'
-import { Route as PerformanceRouteImport } from './routes/performance'
+import { Route as AuthenticatedAcessoRouteImport } from './routes/_authenticated/acesso'
+import { Route as AuthenticatedApiRestRouteImport } from './routes/_authenticated/api-rest'
+import { Route as AuthenticatedDisponibilidadeRouteImport } from './routes/_authenticated/disponibilidade'
+import { Route as AuthenticatedEscalabilidadeRouteImport } from './routes/_authenticated/escalabilidade'
+import { Route as AuthenticatedLogsImutaveisRouteImport } from './routes/_authenticated/logs-imutaveis'
+import { Route as AuthenticatedPerformanceRouteImport } from './routes/_authenticated/performance'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AcessoRoute = AcessoRouteImport.update({
-  id: '/acesso',
+const AuthenticatedAcessoRoute = AuthenticatedAcessoRouteImport.update({
+  id: '/_authenticated/acesso',
   path: '/acesso',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiRestRoute = ApiRestRouteImport.update({
-  id: '/api-rest',
+const AuthenticatedApiRestRoute = AuthenticatedApiRestRouteImport.update({
+  id: '/_authenticated/api-rest',
   path: '/api-rest',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DisponibilidadeRoute = DisponibilidadeRouteImport.update({
-  id: '/disponibilidade',
-  path: '/disponibilidade',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EscalabilidadeRoute = EscalabilidadeRouteImport.update({
-  id: '/escalabilidade',
-  path: '/escalabilidade',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LogsImutaveisRoute = LogsImutaveisRouteImport.update({
-  id: '/logs-imutaveis',
-  path: '/logs-imutaveis',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PerformanceRoute = PerformanceRouteImport.update({
-  id: '/performance',
-  path: '/performance',
-  getParentRoute: () => rootRouteImport,
-} as any)
+const AuthenticatedDisponibilidadeRoute =
+  AuthenticatedDisponibilidadeRouteImport.update({
+    id: '/_authenticated/disponibilidade',
+    path: '/disponibilidade',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AuthenticatedEscalabilidadeRoute =
+  AuthenticatedEscalabilidadeRouteImport.update({
+    id: '/_authenticated/escalabilidade',
+    path: '/escalabilidade',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AuthenticatedLogsImutaveisRoute =
+  AuthenticatedLogsImutaveisRouteImport.update({
+    id: '/_authenticated/logs-imutaveis',
+    path: '/logs-imutaveis',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AuthenticatedPerformanceRoute =
+  AuthenticatedPerformanceRouteImport.update({
+    id: '/_authenticated/performance',
+    path: '/performance',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/acesso': typeof AcessoRoute
-  '/api-rest': typeof ApiRestRoute
-  '/disponibilidade': typeof DisponibilidadeRoute
-  '/escalabilidade': typeof EscalabilidadeRoute
-  '/logs-imutaveis': typeof LogsImutaveisRoute
-  '/performance': typeof PerformanceRoute
+  '/acesso': typeof AuthenticatedAcessoRoute
+  '/api-rest': typeof AuthenticatedApiRestRoute
+  '/disponibilidade': typeof AuthenticatedDisponibilidadeRoute
+  '/escalabilidade': typeof AuthenticatedEscalabilidadeRoute
+  '/logs-imutaveis': typeof AuthenticatedLogsImutaveisRoute
+  '/performance': typeof AuthenticatedPerformanceRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/acesso': typeof AcessoRoute
-  '/api-rest': typeof ApiRestRoute
-  '/disponibilidade': typeof DisponibilidadeRoute
-  '/escalabilidade': typeof EscalabilidadeRoute
-  '/logs-imutaveis': typeof LogsImutaveisRoute
-  '/performance': typeof PerformanceRoute
+  '/acesso': typeof AuthenticatedAcessoRoute
+  '/api-rest': typeof AuthenticatedApiRestRoute
+  '/disponibilidade': typeof AuthenticatedDisponibilidadeRoute
+  '/escalabilidade': typeof AuthenticatedEscalabilidadeRoute
+  '/logs-imutaveis': typeof AuthenticatedLogsImutaveisRoute
+  '/performance': typeof AuthenticatedPerformanceRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/acesso': typeof AcessoRoute
-  '/api-rest': typeof ApiRestRoute
-  '/disponibilidade': typeof DisponibilidadeRoute
-  '/escalabilidade': typeof EscalabilidadeRoute
-  '/logs-imutaveis': typeof LogsImutaveisRoute
-  '/performance': typeof PerformanceRoute
+  '/_authenticated/acesso': typeof AuthenticatedAcessoRoute
+  '/_authenticated/api-rest': typeof AuthenticatedApiRestRoute
+  '/_authenticated/disponibilidade': typeof AuthenticatedDisponibilidadeRoute
+  '/_authenticated/escalabilidade': typeof AuthenticatedEscalabilidadeRoute
+  '/_authenticated/logs-imutaveis': typeof AuthenticatedLogsImutaveisRoute
+  '/_authenticated/performance': typeof AuthenticatedPerformanceRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -103,22 +107,22 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/acesso'
-    | '/api-rest'
-    | '/disponibilidade'
-    | '/escalabilidade'
-    | '/logs-imutaveis'
-    | '/performance'
+    | '/_authenticated/acesso'
+    | '/_authenticated/api-rest'
+    | '/_authenticated/disponibilidade'
+    | '/_authenticated/escalabilidade'
+    | '/_authenticated/logs-imutaveis'
+    | '/_authenticated/performance'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AcessoRoute: typeof AcessoRoute
-  ApiRestRoute: typeof ApiRestRoute
-  DisponibilidadeRoute: typeof DisponibilidadeRoute
-  EscalabilidadeRoute: typeof EscalabilidadeRoute
-  LogsImutaveisRoute: typeof LogsImutaveisRoute
-  PerformanceRoute: typeof PerformanceRoute
+  AuthenticatedAcessoRoute: typeof AuthenticatedAcessoRoute
+  AuthenticatedApiRestRoute: typeof AuthenticatedApiRestRoute
+  AuthenticatedDisponibilidadeRoute: typeof AuthenticatedDisponibilidadeRoute
+  AuthenticatedEscalabilidadeRoute: typeof AuthenticatedEscalabilidadeRoute
+  AuthenticatedLogsImutaveisRoute: typeof AuthenticatedLogsImutaveisRoute
+  AuthenticatedPerformanceRoute: typeof AuthenticatedPerformanceRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -130,46 +134,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/acesso': {
-      id: '/acesso'
+    '/_authenticated/acesso': {
+      id: '/_authenticated/acesso'
       path: '/acesso'
       fullPath: '/acesso'
-      preLoaderRoute: typeof AcessoRouteImport
+      preLoaderRoute: typeof AuthenticatedAcessoRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api-rest': {
-      id: '/api-rest'
+    '/_authenticated/api-rest': {
+      id: '/_authenticated/api-rest'
       path: '/api-rest'
       fullPath: '/api-rest'
-      preLoaderRoute: typeof ApiRestRouteImport
+      preLoaderRoute: typeof AuthenticatedApiRestRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/disponibilidade': {
-      id: '/disponibilidade'
+    '/_authenticated/disponibilidade': {
+      id: '/_authenticated/disponibilidade'
       path: '/disponibilidade'
       fullPath: '/disponibilidade'
-      preLoaderRoute: typeof DisponibilidadeRouteImport
+      preLoaderRoute: typeof AuthenticatedDisponibilidadeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/escalabilidade': {
-      id: '/escalabilidade'
+    '/_authenticated/escalabilidade': {
+      id: '/_authenticated/escalabilidade'
       path: '/escalabilidade'
       fullPath: '/escalabilidade'
-      preLoaderRoute: typeof EscalabilidadeRouteImport
+      preLoaderRoute: typeof AuthenticatedEscalabilidadeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/logs-imutaveis': {
-      id: '/logs-imutaveis'
+    '/_authenticated/logs-imutaveis': {
+      id: '/_authenticated/logs-imutaveis'
       path: '/logs-imutaveis'
       fullPath: '/logs-imutaveis'
-      preLoaderRoute: typeof LogsImutaveisRouteImport
+      preLoaderRoute: typeof AuthenticatedLogsImutaveisRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/performance': {
-      id: '/performance'
+    '/_authenticated/performance': {
+      id: '/_authenticated/performance'
       path: '/performance'
       fullPath: '/performance'
-      preLoaderRoute: typeof PerformanceRouteImport
+      preLoaderRoute: typeof AuthenticatedPerformanceRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -177,12 +181,12 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AcessoRoute: AcessoRoute,
-  ApiRestRoute: ApiRestRoute,
-  DisponibilidadeRoute: DisponibilidadeRoute,
-  EscalabilidadeRoute: EscalabilidadeRoute,
-  LogsImutaveisRoute: LogsImutaveisRoute,
-  PerformanceRoute: PerformanceRoute,
+  AuthenticatedAcessoRoute: AuthenticatedAcessoRoute,
+  AuthenticatedApiRestRoute: AuthenticatedApiRestRoute,
+  AuthenticatedDisponibilidadeRoute: AuthenticatedDisponibilidadeRoute,
+  AuthenticatedEscalabilidadeRoute: AuthenticatedEscalabilidadeRoute,
+  AuthenticatedLogsImutaveisRoute: AuthenticatedLogsImutaveisRoute,
+  AuthenticatedPerformanceRoute: AuthenticatedPerformanceRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

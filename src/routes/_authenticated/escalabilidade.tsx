@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { BASE_SENSOR_COUNT, TARGET_SENSOR_COUNT, checkScalability } from "@/lib/scalability";
 import { download, toCSV } from "@/lib/pest-store";
 
-export const Route = createFileRoute("/escalabilidade")({
+export const Route = createFileRoute("/_authenticated/escalabilidade")({
   head: () => ({ meta: [
     { title: "RNF04 — Escalabilidade | PestGuard IoT" },
     { name: "description", content: "Verificação local do crescimento de 20 para 80 sensores IoT, sem mudança no formato de dados, no PestGuard IoT." },
@@ -41,7 +41,7 @@ function Escalabilidade() {
   }))));
 
   return <main className="mx-auto min-h-screen max-w-7xl p-4 md:p-8">
-    <Button variant="ghost" asChild><Link to="/"><ArrowLeft /> Voltar ao Painel</Link></Button>
+    <Button variant="ghost" asChild><Link to="/painel"><ArrowLeft /> Voltar ao Painel</Link></Button>
     <header className="mt-6 flex flex-wrap items-start justify-between gap-4 border-b pb-6">
       <div><div className="flex items-center gap-2 text-primary"><TrendingUp className="h-5 w-5" /><span className="font-mono text-xs">PestGuard IoT · RNF04</span></div>
         <h1 className="mt-2 text-2xl font-semibold">Escalabilidade IoT</h1><p className="mt-2 text-sm text-muted-foreground">+300% sensores sem alteração estrutural significativa</p></div>

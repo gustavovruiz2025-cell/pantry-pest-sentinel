@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { availabilitySummary, durationLabel, simulatedHistory, type Scenario } from "@/lib/availability";
 import { download, toCSV } from "@/lib/pest-store";
 
-export const Route = createFileRoute("/disponibilidade")({
+export const Route = createFileRoute("/_authenticated/disponibilidade")({
   head: () => ({ meta: [
     { title: "RNF01 — Disponibilidade | PestGuard IoT" },
     { name: "description", content: "Simulação de disponibilidade do PestGuard IoT em 30 dias, com meta de 99,5% e histórico fictício de interrupções." },
@@ -32,7 +32,7 @@ function Disponibilidade() {
   }))));
 
   return <main className="mx-auto min-h-screen max-w-7xl p-4 md:p-8">
-    <Button variant="ghost" asChild><Link to="/"><ArrowLeft /> Voltar ao Painel</Link></Button>
+    <Button variant="ghost" asChild><Link to="/painel"><ArrowLeft /> Voltar ao Painel</Link></Button>
     <header className="mt-6 flex flex-wrap items-start justify-between gap-4 border-b pb-6">
       <div><div className="flex items-center gap-2 text-primary"><Activity className="h-5 w-5" /><span className="font-mono text-xs">PestGuard IoT · RNF01 · MUST</span></div>
         <h1 className="mt-2 text-2xl font-semibold">Disponibilidade do sistema</h1>

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { chainLogs, verifyChain } from "@/lib/compliance";
 import { useLocal } from "@/lib/use-local";
 
-export const Route = createFileRoute("/logs-imutaveis")({
+export const Route = createFileRoute("/_authenticated/logs-imutaveis")({
   head: () => ({ meta: [
     { title: "RNF07 — Logs imutáveis | PestGuard IoT" },
     { name: "description", content: "Registre ações e veja cada log ligado ao anterior por um código, com detecção de adulteração." },
@@ -42,7 +42,7 @@ function Logs() {
   };
 
   return <main className="mx-auto min-h-screen max-w-6xl p-4 md:p-8">
-    <Button variant="ghost" asChild><Link to="/"><ArrowLeft /> Voltar ao Painel</Link></Button>
+    <Button variant="ghost" asChild><Link to="/painel"><ArrowLeft /> Voltar ao Painel</Link></Button>
     <header className="mt-6 flex flex-wrap items-start justify-between gap-4 border-b pb-6">
       <div><div className="flex items-center gap-2 text-primary"><Link2 className="h-5 w-5" /><span className="font-mono text-xs">PestGuard IoT · RNF07 · Auditoria</span></div>
         <h1 className="mt-2 text-2xl font-semibold">Logs imutáveis</h1>

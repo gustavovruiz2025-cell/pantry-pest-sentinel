@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { performanceResults, performanceScenarios, performanceSummary, type PerformanceScenario } from "@/lib/performance";
 import { download, toCSV } from "@/lib/pest-store";
 
-export const Route = createFileRoute("/performance")({
+export const Route = createFileRoute("/_authenticated/performance")({
   head: () => ({ meta: [
     { title: "RNF02 — Performance | PestGuard IoT" },
     { name: "description", content: "Cenários fictícios de desempenho do PestGuard IoT com rede, volume de dados e usuários simultâneos e meta de resposta de até dois segundos." },
@@ -34,7 +34,7 @@ function Performance() {
   }))));
 
   return <main className="mx-auto min-h-screen max-w-7xl p-4 md:p-8">
-    <Button variant="ghost" asChild><Link to="/"><ArrowLeft /> Voltar ao Painel</Link></Button>
+    <Button variant="ghost" asChild><Link to="/painel"><ArrowLeft /> Voltar ao Painel</Link></Button>
     <header className="mt-6 flex flex-wrap items-start justify-between gap-4 border-b pb-6">
       <div><div className="flex items-center gap-2 text-primary"><Gauge className="h-5 w-5" /><span className="font-mono text-xs">PestGuard IoT · RNF02</span></div>
         <h1 className="mt-2 text-2xl font-semibold">Performance do sistema</h1>

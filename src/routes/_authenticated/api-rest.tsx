@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { API_ENDPOINTS, openApiSpec, type Endpoint } from "@/lib/compliance";
 import { useLocal } from "@/lib/use-local";
 
-export const Route = createFileRoute("/api-rest")({
+export const Route = createFileRoute("/_authenticated/api-rest")({
   head: () => ({ meta: [
     { title: "RNF10 — API REST/JSON e OpenAPI | PestGuard IoT" },
     { name: "description", content: "Cadastre endereços da API do PestGuard IoT e baixe a descrição no padrão OpenAPI." },
@@ -36,7 +36,7 @@ function Api() {
   };
 
   return <main className="mx-auto min-h-screen max-w-6xl p-4 md:p-8">
-    <Button variant="ghost" asChild><Link to="/"><ArrowLeft /> Voltar ao Painel</Link></Button>
+    <Button variant="ghost" asChild><Link to="/painel"><ArrowLeft /> Voltar ao Painel</Link></Button>
     <header className="mt-6 flex flex-wrap items-start justify-between gap-4 border-b pb-6">
       <div><div className="flex items-center gap-2 text-primary"><Plug className="h-5 w-5" /><span className="font-mono text-xs">PestGuard IoT · RNF10 · Integração</span></div>
         <h1 className="mt-2 text-2xl font-semibold">API REST/JSON + OpenAPI</h1></div>
