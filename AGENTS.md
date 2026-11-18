@@ -9,7 +9,8 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- App state lives in a client-side store (`src/lib/pest-store.ts`) persisted to localStorage, with an IoT simulator standing in for an MQTT broker; why: offline-first demo without a backend yet.
+- Operational sample data remains local and simulated; Cloud Auth owns real accounts, profiles and separately protected roles, because demo records must not be represented as production data.
+- All internal content routes live under the authenticated gate, and a default-deny permission matrix controls demo tools/actions; privileged account operations validate the caller’s role server-side before using the admin client.
 - Availability simulation uses a browser-safe calculation module and a dedicated content route; why: deterministic scenarios can be tested without representing simulated records as production monitoring.
 - Performance simulation uses deterministic browser-safe scenario data in a dedicated route, separate from operational state; why: hypothetical network and concurrent-user results must not be presented as real load tests.
 - Scalability checks use isolated fixtures and the same pure IoT cycle as the operational simulator; why: exercise actual demo processing without mutating user records or claiming broker/production capacity.

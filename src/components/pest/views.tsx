@@ -11,7 +11,7 @@ const slaTag = (st: string) => <span className={st === "Estourado" ? "tag-bad" :
 const statusLbl = { aberta: "Aberta", em_atendimento: "Em atendimento", concluida: "Concluída" } as const;
 
 function Denied() {
-  return <div className="panel p-6 text-sm text-muted-foreground">Seu perfil não tem permissão para esta função. Troque o usuário no topo para um perfil autorizado.</div>;
+  return <div className="panel p-6 text-sm text-muted-foreground">Seu cargo não tem permissão para esta função. Solicite acesso ao Administrador TI.</div>;
 }
 function Kpi({ label, value, hint, tone }: { label: string; value: string | number; hint?: string; tone?: string }) {
   return (
@@ -220,7 +220,7 @@ function Detalhe({ o }: { o: Ocorrencia }) {
       <div>
         <div className="panel-title mb-2">Ações corretivas</div>
         <ul className="space-y-2">{o.acoes.map((a, i) => <li key={i} className="border-l-2 border-primary pl-3 text-sm">{a.texto}<div className="text-xs text-muted-foreground">{a.autor} · {fmt(a.ts)}</div></li>)}</ul>
-        {o.status !== "concluida" && <div className="mt-2 flex gap-2"><input className="field" placeholder="Ex.: aplicação de iscas, vedação de fresta…" value={acao} onChange={(e) => setAcao(e.target.value)} /><button className="btn-primary" disabled={!acao.trim()} onClick={() => { actions.addAcao(o.id, acao.trim()); setAcao(""); }}>Salvar</button></div>}
+        {o.status !== "concluida" && <div className="mt-2 flex gap-2"><input className="field" placeholder="Ex.: aplicação de iscas, vedação de fresta…" value={acao} onChange={(e) => setAcao(e.target.value)} /><button className="btn-primary" disabled={!acao.trim() || !can("corrigir", st)} onClick={() => { actions.addAcao(o.id, acao.trim()); setAcao(""); }}>Salvar</button></div>}
       </div>
       <div>
         <div className="panel-title mb-2">Evidências</div>
@@ -257,7 +257,7 @@ function NovaOcorrencia({ onDone }: { onDone: () => void }) {
         <div><label className="label">Área</label><select className="field" value={f.area} onChange={(e) => setF({ ...f, area: e.target.value })}>{areas.map((a) => <option key={a}>{a}</option>)}</select></div>
         <div><label className="label">Praga</label><select className="field" value={f.praga} onChange={(e) => setF({ ...f, praga: e.target.value })}>{PRAGAS.map((a) => <option key={a}>{a}</option>)}</select></div>
         <div><label className="label">Severidade</label><select className="field" value={f.severidade} onChange={(e) => setF({ ...f, severidade: e.target.value as Severidade })}><option value="baixa">Baixa</option><option value="media">Média</option><option value="alta">Alta</option><option value="critica">Crítica</option></select></div>
-        <div><label className="label">Responsável</label><select className="field" value={f.responsavel} onChange={(e) => setF({ ...f, responsavel: e.target.value })}><option>Não atribuído</option>{usuarios.map((u) => <option key={u.id}>{u.nome}</option>)}</select></div>
+        <div><label className="label">Responsável</label><select className="field" disabled={!can("atribuir")} value={f.responsavel} onChange={(e) => setF({ ...f, responsavel: e.target.value })}><option>Não atribuído</option>{usuarios.map((u) => <option key={u.id}>{u.nome}</option>)}</select></div>
       </div>
       <label className="btn-ghost w-full cursor-pointer"><Camera className="h-4 w-4" /> {img ? "Foto anexada ✓" : "Anexar foto"}<input type="file" accept="image/*" capture="environment" className="hidden" onChange={async (e) => { const fl = e.target.files?.[0]; if (fl) setImg(await readImage(fl)); }} /></label>
       <div className="flex gap-2"><button type="button" className="btn-ghost flex-1" onClick={onDone}>Cancelar</button><button className="btn-primary flex-1">Registrar</button></div>
@@ -331,7 +331,7 @@ export function Dispositivos() {
           <div><label className="label">Tipo</label><select className="field" value={f.tipo} onChange={(e) => setF({ ...f, tipo: e.target.value as TipoSensor })}>{s.regras.map((r) => <option key={r.tipo}>{r.tipo}</option>)}</select></div>
           <div className="md:col-span-2"><label className="label">Ponto de referência</label><input className="field" value={f.referencia} onChange={(e) => setF({ ...f, referencia: e.target.value })} placeholder="Ex.: pilar 3, ao lado da porta de carga" /></div>
           <div><label className="label">Data de instalação</label><input type="date" className="field" value={f.instalacao} onChange={(e) => setF({ ...f, instalacao: e.target.value })} /></div>
-          <div><label className="label">Responsável</label><select className="field" value={f.responsavel} onChange={(e) => setF({ ...f, responsavel: e.target.value })}><option value="">—</option>{s.usuarios.map((u) => <option key={u.id}>{u.nome}</option>)}</select></div>
+          <div><label className="label">Responsável</label><select className="field" disabled={!can("atribuir")} value={f.responsavel} onChange={(e) => setF({ ...f, responsavel: e.target.value })}><option value="">—</option>{s.usuarios.map((u) => <option key={u.id}>{u.nome}</option>)}</select></div>
           <div className="md:col-span-2 flex gap-2">
             <button className="btn-primary"><Plus className="h-4 w-4" /> {editId ? "Salvar alterações" : "Cadastrar"}</button>
             {editId && <button type="button" className="btn-ghost" onClick={() => { setEditId(null); setF(blank()); }}>Cancelar</button>}

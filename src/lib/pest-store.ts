@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { hasPermission, type Role } from "./rbac";
 
 export type Severidade = "baixa" | "media" | "alta" | "critica";
 export type Perfil = "Administrador" | "Gestor" | "Operador" | "Técnico";
@@ -108,7 +109,12 @@ export function useStore<T>(sel: (s: State) => T): T {
   return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => sel(state), () => sel(state));
 }
 export const getState = () => state;
-export function currentUser(s: State = state) { return s.usuarios.find((u) => u.id === s.usuarioAtual)!; }
+let authenticatedIdentity: { id: string; nome: string; role: Role } | null = null;
+export function bindIdentity(user: typeof authenticatedIdentity) { authenticatedIdentity = user; listeners.forEach(l => l()); }
+export function currentUser(s: State = state): Usuario {
+  const user = authenticatedIdentity;
+  return user ? { id: user.id, nome: user.nome, perfil: ({ admin: "Administrador", gestor: "Gestor", operador: "Operador", tecnico: "Técnico" } as const)[user.role], unidade: s.unidade } : { id: "", nome: "Sem sessão", perfil: "Operador", unidade: s.unidade };
+}
 
 function set(fn: (s: State) => Partial<State>, audit?: string) {
   state = { ...state, ...fn(state) };
@@ -126,7 +132,7 @@ export const PERMS: Record<string, Perfil[]> = {
   atribuir: ["Administrador", "Gestor"],
   concluir: ["Administrador", "Gestor", "Técnico"],
 };
-export const can = (perm: string, s: State = state) => PERMS[perm]?.includes(currentUser(s).perfil) ?? true;
+export const can = (perm: string, _s: State = state) => hasPermission(authenticatedIdentity?.role, perm);
 
 // ---- SLA ----
 export function slaStatus(o: Ocorrencia, now = Date.now()) {
@@ -145,7 +151,7 @@ export function reincidentes(s: State) {
 }
 
 // ---- Ações ----
-export const actions = {
+const rawActions = {
   setUser: (id: string) => set(() => ({ usuarioAtual: id }), "Troca de usuário/perfil"),
   toggleOffline: () => set((s) => ({ offline: !s.offline }), state.offline ? "Conexão restabelecida" : "Modo offline ativado"),
   toggleSim: () => set((s) => ({ simulando: !s.simulando })),
@@ -241,6 +247,22 @@ export const actions = {
     return undefined;
   },
 };
+
+
+const ACTION_PERMISSIONS: Record<string, string> = {
+  setUser: "never", setPerfil: "never", novoUsuario: "never", toggleOffline: "registrar", toggleSim: "simulador", reset: "simulador",
+  ackAlerta: "reconhecer", alertaParaOcorrencia: "registrar", novaOcorrencia: "registrar", atribuir: "atribuir", addAcao: "corrigir", addEvidencia: "registrar", concluir: "concluir", novaInspecao: "registrar", sincronizar: "sincronizar",
+  salvarRegra: "regras", novoSensor: "dispositivos", manutencao: "dispositivos", removerSensor: "dispositivos", editarSensor: "dispositivos",
+  selecionarUnidade: "unidades", addUnidade: "unidades", renomearUnidade: "unidades", removerUnidade: "unidades", addArea: "unidades", renomearArea: "unidades", removerArea: "unidades",
+};
+export const actions = new Proxy(rawActions, { get(target, property, receiver) {
+  const original: unknown = Reflect.get(target, property, receiver);
+  if (typeof original !== "function") return original;
+  return (...args: unknown[]) => {
+    if (!can(ACTION_PERMISSIONS[String(property)] ?? "never")) throw new Error("Seu cargo não permite esta ação.");
+    return Reflect.apply(original, target, args);
+  };
+} });
 
 // ---- Simulador IoT (substitui o broker MQTT na demonstração) ----
 export function tick(onAlert?: (a: Alerta, s: Sensor) => void) {

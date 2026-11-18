@@ -95,7 +95,7 @@ export function PestApp() {
       <main className="min-w-0">
         <header className="sticky top-0 z-20 flex flex-wrap items-center gap-3 border-b bg-background/90 px-4 py-3 backdrop-blur md:px-8 print:hidden">
           <button className="lg:hidden" onClick={() => setOpen(true)} aria-label="Abrir menu"><Menu className="h-5 w-5" /></button>
-          <h1 className="text-lg font-semibold md:text-xl">{current.label}</h1>
+          <h1 className="text-lg font-semibold md:text-xl">{current?.label ?? "Painel"}</h1>
           <div className="ml-auto flex items-center gap-2">
             <button onClick={actions.toggleOffline} className={s.offline ? "tag-bad py-1.5" : "tag-ok py-1.5"} title="Alternar modo offline">
               {s.offline ? <><WifiOff className="h-3 w-3" /> offline</> : <><Wifi className="h-3 w-3" /> online</>}

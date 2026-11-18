@@ -49,7 +49,7 @@ export function Unidades() {
 
   return (
     <div className="space-y-4">
-      {!admin && <div className="panel p-3 text-sm text-muted-foreground">Somente o perfil <b>Administrador</b> pode adicionar, renomear ou excluir. Troque o usuário no topo para "Admin TI".</div>}
+      {!admin && <div className="panel p-3 text-sm text-muted-foreground">Somente o perfil <b>Administrador</b> pode adicionar, renomear ou excluir. Solicite acesso ao Administrador TI.</div>}
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="panel space-y-3 p-4">
           <div className="panel-title">Unidades ({s.unidades.length})</div>

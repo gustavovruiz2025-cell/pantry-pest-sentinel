@@ -10,11 +10,15 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAcessoRouteImport } from './routes/_authenticated/acesso'
 import { Route as AuthenticatedApiRestRouteImport } from './routes/_authenticated/api-rest'
 import { Route as AuthenticatedDisponibilidadeRouteImport } from './routes/_authenticated/disponibilidade'
 import { Route as AuthenticatedEscalabilidadeRouteImport } from './routes/_authenticated/escalabilidade'
 import { Route as AuthenticatedLogsImutaveisRouteImport } from './routes/_authenticated/logs-imutaveis'
+import { Route as AuthenticatedPainelRouteImport } from './routes/_authenticated/painel'
 import { Route as AuthenticatedPerformanceRouteImport } from './routes/_authenticated/performance'
 
 const IndexRoute = IndexRouteImport.update({
@@ -22,107 +26,143 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAcessoRoute = AuthenticatedAcessoRouteImport.update({
-  id: '/_authenticated/acesso',
-  path: '/acesso',
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedApiRestRoute = AuthenticatedApiRestRouteImport.update({
-  id: '/_authenticated/api-rest',
-  path: '/api-rest',
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAcessoRoute = AuthenticatedAcessoRouteImport.update({
+  id: '/acesso',
+  path: '/acesso',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedApiRestRoute = AuthenticatedApiRestRouteImport.update({
+  id: '/api-rest',
+  path: '/api-rest',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedDisponibilidadeRoute =
   AuthenticatedDisponibilidadeRouteImport.update({
-    id: '/_authenticated/disponibilidade',
+    id: '/disponibilidade',
     path: '/disponibilidade',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedEscalabilidadeRoute =
   AuthenticatedEscalabilidadeRouteImport.update({
-    id: '/_authenticated/escalabilidade',
+    id: '/escalabilidade',
     path: '/escalabilidade',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedLogsImutaveisRoute =
   AuthenticatedLogsImutaveisRouteImport.update({
-    id: '/_authenticated/logs-imutaveis',
+    id: '/logs-imutaveis',
     path: '/logs-imutaveis',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPainelRoute = AuthenticatedPainelRouteImport.update({
+  id: '/painel',
+  path: '/painel',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPerformanceRoute =
   AuthenticatedPerformanceRouteImport.update({
-    id: '/_authenticated/performance',
+    id: '/performance',
     path: '/performance',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/acesso': typeof AuthenticatedAcessoRoute
   '/api-rest': typeof AuthenticatedApiRestRoute
   '/disponibilidade': typeof AuthenticatedDisponibilidadeRoute
   '/escalabilidade': typeof AuthenticatedEscalabilidadeRoute
   '/logs-imutaveis': typeof AuthenticatedLogsImutaveisRoute
+  '/painel': typeof AuthenticatedPainelRoute
   '/performance': typeof AuthenticatedPerformanceRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/acesso': typeof AuthenticatedAcessoRoute
   '/api-rest': typeof AuthenticatedApiRestRoute
   '/disponibilidade': typeof AuthenticatedDisponibilidadeRoute
   '/escalabilidade': typeof AuthenticatedEscalabilidadeRoute
   '/logs-imutaveis': typeof AuthenticatedLogsImutaveisRoute
+  '/painel': typeof AuthenticatedPainelRoute
   '/performance': typeof AuthenticatedPerformanceRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/acesso': typeof AuthenticatedAcessoRoute
   '/_authenticated/api-rest': typeof AuthenticatedApiRestRoute
   '/_authenticated/disponibilidade': typeof AuthenticatedDisponibilidadeRoute
   '/_authenticated/escalabilidade': typeof AuthenticatedEscalabilidadeRoute
   '/_authenticated/logs-imutaveis': typeof AuthenticatedLogsImutaveisRoute
+  '/_authenticated/painel': typeof AuthenticatedPainelRoute
   '/_authenticated/performance': typeof AuthenticatedPerformanceRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/auth'
+    | '/reset-password'
     | '/acesso'
     | '/api-rest'
     | '/disponibilidade'
     | '/escalabilidade'
     | '/logs-imutaveis'
+    | '/painel'
     | '/performance'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/auth'
+    | '/reset-password'
     | '/acesso'
     | '/api-rest'
     | '/disponibilidade'
     | '/escalabilidade'
     | '/logs-imutaveis'
+    | '/painel'
     | '/performance'
   id:
     | '__root__'
     | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/reset-password'
     | '/_authenticated/acesso'
     | '/_authenticated/api-rest'
     | '/_authenticated/disponibilidade'
     | '/_authenticated/escalabilidade'
     | '/_authenticated/logs-imutaveis'
+    | '/_authenticated/painel'
     | '/_authenticated/performance'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AuthenticatedAcessoRoute: typeof AuthenticatedAcessoRoute
-  AuthenticatedApiRestRoute: typeof AuthenticatedApiRestRoute
-  AuthenticatedDisponibilidadeRoute: typeof AuthenticatedDisponibilidadeRoute
-  AuthenticatedEscalabilidadeRoute: typeof AuthenticatedEscalabilidadeRoute
-  AuthenticatedLogsImutaveisRoute: typeof AuthenticatedLogsImutaveisRoute
-  AuthenticatedPerformanceRoute: typeof AuthenticatedPerformanceRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -134,59 +174,107 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/acesso': {
       id: '/_authenticated/acesso'
       path: '/acesso'
       fullPath: '/acesso'
       preLoaderRoute: typeof AuthenticatedAcessoRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/api-rest': {
       id: '/_authenticated/api-rest'
       path: '/api-rest'
       fullPath: '/api-rest'
       preLoaderRoute: typeof AuthenticatedApiRestRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/disponibilidade': {
       id: '/_authenticated/disponibilidade'
       path: '/disponibilidade'
       fullPath: '/disponibilidade'
       preLoaderRoute: typeof AuthenticatedDisponibilidadeRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/escalabilidade': {
       id: '/_authenticated/escalabilidade'
       path: '/escalabilidade'
       fullPath: '/escalabilidade'
       preLoaderRoute: typeof AuthenticatedEscalabilidadeRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/logs-imutaveis': {
       id: '/_authenticated/logs-imutaveis'
       path: '/logs-imutaveis'
       fullPath: '/logs-imutaveis'
       preLoaderRoute: typeof AuthenticatedLogsImutaveisRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/painel': {
+      id: '/_authenticated/painel'
+      path: '/painel'
+      fullPath: '/painel'
+      preLoaderRoute: typeof AuthenticatedPainelRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/performance': {
       id: '/_authenticated/performance'
       path: '/performance'
       fullPath: '/performance'
       preLoaderRoute: typeof AuthenticatedPerformanceRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
   }
 }
 
-const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAcessoRoute: typeof AuthenticatedAcessoRoute
+  AuthenticatedApiRestRoute: typeof AuthenticatedApiRestRoute
+  AuthenticatedDisponibilidadeRoute: typeof AuthenticatedDisponibilidadeRoute
+  AuthenticatedEscalabilidadeRoute: typeof AuthenticatedEscalabilidadeRoute
+  AuthenticatedLogsImutaveisRoute: typeof AuthenticatedLogsImutaveisRoute
+  AuthenticatedPainelRoute: typeof AuthenticatedPainelRoute
+  AuthenticatedPerformanceRoute: typeof AuthenticatedPerformanceRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAcessoRoute: AuthenticatedAcessoRoute,
   AuthenticatedApiRestRoute: AuthenticatedApiRestRoute,
   AuthenticatedDisponibilidadeRoute: AuthenticatedDisponibilidadeRoute,
   AuthenticatedEscalabilidadeRoute: AuthenticatedEscalabilidadeRoute,
   AuthenticatedLogsImutaveisRoute: AuthenticatedLogsImutaveisRoute,
+  AuthenticatedPainelRoute: AuthenticatedPainelRoute,
   AuthenticatedPerformanceRoute: AuthenticatedPerformanceRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
+const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -109,3 +109,6 @@
 
 @keyframes ping-soft { 0% { transform: scale(1); opacity: .7 } 100% { transform: scale(2.6); opacity: 0 } }
 .pulse-ring { animation: ping-soft 1.6s ease-out infinite; }
+
+.welcome-art { max-height: 64svh; aspect-ratio: 1153 / 768; }
+@media (prefers-reduced-motion: reduce) { .pulse-ring { animation: none; } }
