@@ -14,4 +14,4 @@
 - [x] Usar a imagem enviada na tela inicial.
 - [x] Acrescentar login com senha, nomes e cargos no Lovable Cloud.
 - [x] Restringir telas e ações por cargo e testar os quatro perfis.
-- [ ] Atribuir o primeiro Administrador TI — aguardando email e cadastro da conta do usuário.
+- [x] Atribuir o primeiro Administrador TI à conta confirmada do usuário e verificar o cargo salvo.
