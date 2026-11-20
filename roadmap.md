@@ -11,6 +11,7 @@
 - [x] Acrescentar verificação local isolada, testes e exportação sem alegar capacidade de produção.
 
 # Tela inicial e acesso
-- [ ] Usar a imagem enviada na tela inicial.
-- [ ] Acrescentar login com senha, nomes e cargos no Lovable Cloud.
-- [ ] Restringir telas e ações por cargo e testar os quatro perfis.
+- [x] Usar a imagem enviada na tela inicial.
+- [x] Acrescentar login com senha, nomes e cargos no Lovable Cloud.
+- [x] Restringir telas e ações por cargo e testar os quatro perfis.
+- [ ] Atribuir o primeiro Administrador TI — aguardando email e cadastro da conta do usuário.
