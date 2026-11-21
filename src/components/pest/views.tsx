@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { Battery, Camera, CheckCircle2, Download, Pencil, Printer, Radio, Repeat, Plus, Wrench, Trash2, WifiOff } from "lucide-react";
 import {
   actions, can, currentUser, download, fmt, PRAGAS, readImage, reincidentes, slaStatus, SLA_HORAS, toCSV, useStore,
@@ -9,6 +10,7 @@ import {
 const sevTag = (s: Severidade) => <span className={`tag-${s}`}>{s === "critica" ? "crítica" : s === "media" ? "média" : s}</span>;
 const slaTag = (st: string) => <span className={st === "Estourado" ? "tag-bad" : st === "Alerta" ? "tag-warn" : "tag-ok"}>{st}</span>;
 const statusLbl = { aberta: "Aberta", em_atendimento: "Em atendimento", concluida: "Concluída" } as const;
+type Go = (view: string, id?: string) => void;
 
 function Denied() {
   return <div className="panel p-6 text-sm text-muted-foreground">Seu cargo não tem permissão para esta função. Solicite acesso ao Administrador TI.</div>;
@@ -24,7 +26,7 @@ function Kpi({ label, value, hint, tone }: { label: string; value: string | numb
 }
 
 /* ---------------- DASHBOARD ---------------- */
-export function Dashboard({ go }: { go: (v: string) => void }) {
+export function Dashboard({ go }: { go: Go }) {
   const s = useStore((x) => x);
   const online = s.sensores.filter((x) => x.online).length;
   const novos = s.alertas.filter((a) => a.status === "novo");
@@ -46,6 +48,16 @@ export function Dashboard({ go }: { go: (v: string) => void }) {
         <Kpi label="Tempo médio resposta" value={`${tmr.toFixed(1)}h`} hint="meta: -20%" />
         <Kpi label="Rastreabilidade" value={`${rastreio}%`} hint="meta ≥ 95%" tone={rastreio >= 95 ? "text-success" : "text-accent-foreground"} />
       </div>
+
+      <section className="border-y py-4">
+        <h2 className="text-sm font-semibold">Fila de atendimento</h2>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => go("alertas")}>Alertas pendentes · {s.alertas.filter(a => a.status !== "convertido").length}</Button>
+          <Button variant="outline" onClick={() => go("ocorrencias")}>Ocorrências em aberto · {abertas.length}</Button>
+          <Button variant="outline" onClick={() => go("inspecoes")}>Inspeções não conformes · {s.inspecoes.filter(i => !i.conforme && !i.ocorrenciaId).length}</Button>
+          {can("relatorios") && <Button variant="outline" onClick={() => go("relatorios")}>Relatórios</Button>}
+        </div>
+      </section>
 
       <div className="grid gap-6 [&>*]:min-w-0 lg:grid-cols-3">
         <div className="panel p-5 lg:col-span-2">
@@ -90,9 +102,9 @@ export function Dashboard({ go }: { go: (v: string) => void }) {
 }
 
 /* ---------------- MAPA / PLANTA ---------------- */
-export function Mapa() {
+export function Mapa({ initialId, go }: { initialId?: string | undefined; go: Go }) {
   const s = useStore((x) => x);
-  const [sel, setSel] = useState<string | null>(null);
+  const [sel, setSel] = useState<string | null>(initialId ?? null);
   const sensor = s.sensores.find((x) => x.id === sel);
   const alertando = new Set(s.alertas.filter((a) => a.status === "novo").map((a) => a.sensorId));
   return (
@@ -126,6 +138,8 @@ export function Mapa() {
             </div>
             <div className="text-xs text-muted-foreground">Última leitura: {fmt(sensor.ultimaLeitura)}</div>
             <div className="text-xs">Histórico: {s.alertas.filter((a) => a.sensorId === sensor.id).length} alerta(s)</div>
+            <Button variant="outline" size="sm" onClick={() => go("alertas", sensor.id)}>Ver alertas</Button>
+            {s.ocorrencias.filter(o => o.sensorId === sensor.id).map(o => <Button key={o.id} variant="link" className="h-auto w-full justify-start whitespace-normal text-left" onClick={() => go("ocorrencias", o.id)}>{o.id} · {statusLbl[o.status]}</Button>)}
           </div>
         )}
         <div className="mt-5 space-y-1 border-t pt-4 text-xs text-muted-foreground">
@@ -140,16 +154,19 @@ export function Mapa() {
 const Stat = ({ l, v }: { l: string; v: string | number }) => <div className="rounded-md bg-muted p-2"><div className="text-[10px] uppercase text-muted-foreground">{l}</div><div className="font-mono font-semibold">{v}</div></div>;
 
 /* ---------------- ALERTAS ---------------- */
-export function Alertas({ go }: { go: (v: string) => void }) {
+export function Alertas({ initialId, go }: { initialId?: string | undefined; go: Go }) {
   const alertas = useStore((x) => x.alertas);
   const sensores = useStore((x) => x.sensores);
-  const [f, setF] = useState<"novo" | "todos">("novo");
-  const list = f === "novo" ? alertas.filter((a) => a.status === "novo") : alertas;
+  const ocorrencias = useStore(x => x.ocorrencias);
+  const [f, setF] = useState<"novo" | "todos">(initialId ? "todos" : "novo");
+  const [context, setContext] = useState(initialId);
+  const list = alertas.filter(a => (f === "todos" || a.status === "novo") && (!context || a.id === context || a.sensorId === context));
   return (
     <div className="space-y-4">
       <div className="flex gap-2">
         <button className={f === "novo" ? "btn-primary" : "btn-ghost"} onClick={() => setF("novo")}>Novos ({alertas.filter((a) => a.status === "novo").length})</button>
         <button className={f === "todos" ? "btn-primary" : "btn-ghost"} onClick={() => setF("todos")}>Todos</button>
+        {context && <Button variant="outline" onClick={() => setContext(undefined)}>Remover filtro · {context}</Button>}
       </div>
       {list.length === 0 && <div className="panel p-8 text-center text-sm text-muted-foreground">Nenhum alerta pendente. Os sensores continuam monitorando.</div>}
       <div className="space-y-2">
@@ -158,10 +175,10 @@ export function Alertas({ go }: { go: (v: string) => void }) {
             {sevTag(a.severidade)}
             <div className="min-w-0 flex-1"><div className="font-medium">{a.msg}</div><div className="text-xs text-muted-foreground">{a.id} · {a.sensorId} · {sn?.area} · {fmt(a.ts)}</div></div>
             <span className="font-mono text-xs uppercase text-muted-foreground">{a.status}</span>
-            {a.status === "novo" && <>
-              <button className="btn-ghost" onClick={() => actions.ackAlerta(a.id)}>Reconhecer</button>
-              <button className="btn-accent" onClick={() => { const id = actions.alertaParaOcorrencia(a.id); toast.success(`Ocorrência ${id} aberta`); go("ocorrencias"); }}>Abrir ocorrência</button>
-            </>}
+            <Button variant="ghost" size="sm" onClick={() => go("mapa", a.sensorId)}>Ver ponto</Button>
+            {a.status === "novo" && <Button variant="outline" onClick={() => actions.ackAlerta(a.id)}>Reconhecer</Button>}
+            {a.status !== "convertido" && <Button onClick={() => { try { const id = actions.alertaParaOcorrencia(a.id); toast.success(`Ocorrência ${id} aberta`); go("ocorrencias", id); } catch (error) { toast.error(error instanceof Error ? error.message : "Não foi possível abrir a ocorrência."); } }}>Abrir ocorrência</Button>}
+            {a.status === "convertido" && (a.ocorrenciaId || ocorrencias.find(o => o.alertaId === a.id)?.id) && <Button variant="outline" onClick={() => go("ocorrencias", a.ocorrenciaId ?? ocorrencias.find(o => o.alertaId === a.id)?.id)}>Ver ocorrência</Button>}
           </div>
         ); })}
       </div>
@@ -170,11 +187,11 @@ export function Alertas({ go }: { go: (v: string) => void }) {
 }
 
 /* ---------------- OCORRÊNCIAS ---------------- */
-export function Ocorrencias() {
+export function Ocorrencias({ initialId, go }: { initialId?: string | undefined; go: Go }) {
   const s = useStore((x) => x);
-  const [sel, setSel] = useState<string | null>(null);
+  const [sel, setSel] = useState<string | null>(initialId ?? null);
   const [nova, setNova] = useState(false);
-  const [filtro, setFiltro] = useState<"abertas" | "todas">("abertas");
+  const [filtro, setFiltro] = useState<"abertas" | "todas">(initialId ? "todas" : "abertas");
   const list = filtro === "abertas" ? s.ocorrencias.filter((o) => o.status !== "concluida") : s.ocorrencias;
   const oc = s.ocorrencias.find((o) => o.id === sel);
   return (
@@ -193,12 +210,12 @@ export function Ocorrencias() {
           </button>
         ); })}
       </div>
-      <div>{nova ? <NovaOcorrencia onDone={() => setNova(false)} /> : oc ? <Detalhe o={oc} /> : <div className="panel p-6 text-sm text-muted-foreground">Selecione uma ocorrência para atribuir responsável, registrar ações corretivas e anexar evidências.</div>}</div>
+      <div>{nova ? <NovaOcorrencia onDone={() => setNova(false)} /> : oc ? <Detalhe key={oc.id} o={oc} go={go} /> : <div className="panel p-6 text-sm text-muted-foreground">Selecione uma ocorrência para atribuir responsável, registrar ações corretivas e anexar evidências.</div>}</div>
     </div>
   );
 }
 
-function Detalhe({ o }: { o: Ocorrencia }) {
+function Detalhe({ o, go }: { o: Ocorrencia; go: Go }) {
   const usuarios = useStore((x) => x.usuarios);
   const st = useStore((x) => x);
   const [acao, setAcao] = useState("");
@@ -208,11 +225,21 @@ function Detalhe({ o }: { o: Ocorrencia }) {
   return (
     <div className="panel space-y-4 p-5 lg:sticky lg:top-4">
       <div><div className="panel-title">{o.id} · {statusLbl[o.status]}</div><div className="mt-1 text-lg font-semibold">{o.titulo}</div><div className="text-sm text-muted-foreground">{o.area} · {o.praga}</div></div>
+      <div className="space-y-2 border-y py-3 text-sm">
+        <p className="text-muted-foreground">Origem: {o.alertaId ? `Alerta ${o.alertaId}` : o.inspecaoId ? `Inspeção ${o.inspecaoId}` : "Registro manual"}</p>
+        <div className="flex flex-wrap gap-2">
+          {o.sensorId && <Button variant="outline" size="sm" onClick={() => go("mapa", o.sensorId)}>Ponto {o.sensorId}</Button>}
+          {o.alertaId && <Button variant="outline" size="sm" onClick={() => go("alertas", o.alertaId)}>Histórico de alertas</Button>}
+          <Button variant="outline" size="sm" onClick={() => go("inspecoes", o.id)}>Inspecionar área</Button>
+          {can("relatorios") && <Button variant="outline" size="sm" onClick={() => go("relatorios")}>Relatório</Button>}
+        </div>
+        {st.inspecoes.filter(i => i.ocorrenciaId === o.id).map(i => <p key={i.id}>{i.id} · {i.conforme ? "Conforme" : "Não conforme"} · {fmt(i.ts)}{!i.sincronizada && " · pendente de sincronização"}</p>)}
+      </div>
       <div className="flex items-center gap-2 rounded-md bg-muted p-3 text-sm">{slaTag(sla.status)} SLA {SLA_HORAS[o.severidade]}h · {sla.restante >= 0 ? `${h.toFixed(1)}h restantes` : `estourado há ${h.toFixed(1)}h`}</div>
       {o.status !== "concluida" && (
         <div>
           <label className="label">Responsável</label>
-          <select className="field" disabled={!can("atribuir", st)} value={o.responsavel} onChange={(e) => { actions.atribuir(o.id, e.target.value); toast.success("Responsável atribuído e notificado"); }}>
+          <select className="field" disabled={!can("atribuir", st)} value={o.responsavel} onChange={(e) => { actions.atribuir(o.id, e.target.value); toast.success("Responsável atribuído"); }}>
             <option>Não atribuído</option>{usuarios.map((u) => <option key={u.id}>{u.nome}</option>)}
           </select>
         </div>
@@ -266,17 +293,19 @@ function NovaOcorrencia({ onDone }: { onDone: () => void }) {
 }
 
 /* ---------------- INSPEÇÕES (offline) ---------------- */
-export function Inspecoes() {
+export function Inspecoes({ initialId, go }: { initialId?: string | undefined; go: Go }) {
   const s = useStore((x) => x);
-  const [f, setF] = useState({ area: s.areas[0]!, conforme: true, praga: "-", obs: "" });
+  const initialOc = s.ocorrencias.find(o => o.id === initialId);
+  const [f, setF] = useState({ area: initialOc?.area ?? s.areas[0] ?? "", ocorrenciaId: initialOc?.id ?? "", conforme: true, praga: "-", obs: "" });
   const [img, setImg] = useState<string>();
   const pend = s.inspecoes.filter((i) => !i.sincronizada).length;
   return (
     <div className="grid gap-6 [&>*]:min-w-0 lg:grid-cols-[380px_1fr]">
-      <form className="panel h-fit space-y-3 p-5" onSubmit={(e) => { e.preventDefault(); actions.novaInspecao({ ...f, img }); setF({ ...f, obs: "", praga: "-", conforme: true }); setImg(undefined); toast.success(s.offline ? "Salva no aparelho — será sincronizada" : "Inspeção registrada"); }}>
+      <form className="panel h-fit space-y-3 p-5" onSubmit={(e) => { e.preventDefault(); try { actions.novaInspecao({ ...f, img }); setF({ ...f, obs: "", praga: "-", conforme: true }); setImg(undefined); toast.success(s.offline ? "Salva no aparelho — será sincronizada" : "Inspeção registrada"); } catch (error) { toast.error(error instanceof Error ? error.message : "Não foi possível registrar a inspeção."); } }}>
         <div className="text-lg font-semibold">Registrar inspeção</div>
         {s.offline && <div className="flex items-center gap-2 rounded-md bg-warning/20 p-2 text-xs"><WifiOff className="h-4 w-4" /> Sem conexão: os dados ficam salvos no aparelho.</div>}
-        <div><label className="label">Área inspecionada</label><select className="field" value={f.area} onChange={(e) => setF({ ...f, area: e.target.value })}>{s.areas.map((a) => <option key={a}>{a}</option>)}</select></div>
+        <div><label className="label" htmlFor="inspection-case">Ocorrência vinculada</label><select id="inspection-case" className="field" value={f.ocorrenciaId} onChange={e => { const oc = s.ocorrencias.find(o => o.id === e.target.value); setF({ ...f, ocorrenciaId: e.target.value, area: oc?.area ?? f.area }); }}><option value="">Inspeção de rotina</option>{s.ocorrencias.map(o => <option key={o.id} value={o.id}>{o.id} · {o.area}</option>)}</select></div>
+        <div><label className="label">Área inspecionada</label><select className="field" disabled={!!f.ocorrenciaId} value={f.area} onChange={(e) => setF({ ...f, area: e.target.value })}>{s.areas.map((a) => <option key={a}>{a}</option>)}</select></div>
         <div className="grid grid-cols-2 gap-2">
           <button type="button" className={f.conforme ? "btn-primary" : "btn-ghost"} onClick={() => setF({ ...f, conforme: true, praga: "-" })}>Conforme</button>
           <button type="button" className={!f.conforme ? "btn-danger" : "btn-ghost"} onClick={() => setF({ ...f, conforme: false, praga: PRAGAS[0]! })}>Não conforme</button>
@@ -289,9 +318,9 @@ export function Inspecoes() {
       <div className="space-y-3">
         {pend > 0 && <div className="panel flex items-center justify-between p-4"><span className="text-sm">{pend} registro(s) pendente(s) de sincronização</span><button className="btn-accent" disabled={s.offline} onClick={() => toast.success(`${actions.sincronizar()} registro(s) sincronizado(s)`)}>Sincronizar</button></div>}
         <div className="panel overflow-x-auto">
-          <table className="table-x"><thead><tr><th>ID</th><th>Data</th><th>Área</th><th>Resultado</th><th>Autor</th><th>Sync</th></tr></thead>
+          <table className="table-x"><thead><tr><th>ID</th><th>Data</th><th>Área</th><th>Resultado</th><th>Autor</th><th>Sync</th><th>Ocorrência</th></tr></thead>
             <tbody>{s.inspecoes.map((i) => (
-              <tr key={i.id}><td className="font-mono">{i.id}</td><td>{fmt(i.ts)}</td><td>{i.area}<div className="text-xs text-muted-foreground">{i.obs}</div></td><td>{i.conforme ? <span className="tag-ok">conforme</span> : <span className="tag-bad">{i.praga}</span>}</td><td>{i.autor}</td><td>{i.sincronizada ? "✓" : <span className="tag-warn">pendente</span>}</td></tr>
+              <tr key={i.id}><td className="font-mono">{i.id}</td><td>{fmt(i.ts)}</td><td>{i.area}<div className="text-xs text-muted-foreground">{i.obs}</div></td><td>{i.conforme ? <span className="tag-ok">conforme</span> : <span className="tag-bad">{i.praga}</span>}</td><td>{i.autor}</td><td>{i.sincronizada ? "✓" : <span className="tag-warn">pendente</span>}</td><td>{i.ocorrenciaId ? <Button variant="link" size="sm" onClick={() => go("ocorrencias", i.ocorrenciaId)}>{i.ocorrenciaId}</Button> : !i.conforme ? <Button size="sm" onClick={() => { try { const id = actions.inspecaoParaOcorrencia(i.id); toast.success(`Ocorrência ${id} aberta`); go("ocorrencias", id); } catch (error) { toast.error(error instanceof Error ? error.message : "Não foi possível abrir a ocorrência."); } }}>Abrir ocorrência</Button> : "—"}</td></tr>
             ))}</tbody></table>
         </div>
       </div>
@@ -352,7 +381,7 @@ export function Dispositivos() {
           <tbody>{s.sensores.map((x) => (
             <tr key={x.id}><td className="font-mono font-semibold">{x.id}</td><td>{x.tipo}</td><td>{x.area}</td><td className="text-xs">{x.referencia || "-"}</td><td className="text-xs">{x.instalacao ? new Date(x.instalacao + "T00:00").toLocaleDateString("pt-BR") : "-"}</td><td className="text-xs">{x.responsavel || "-"}</td><td>{x.online ? <span className="tag-ok">online</span> : <span className="tag-bad">offline</span>}</td>
               <td><span className={`inline-flex items-center gap-1 ${x.bateria < 30 ? "text-destructive" : ""}`}><Battery className="h-4 w-4" />{x.bateria}%</span></td><td>{fmt(x.ultimaLeitura)}</td>
-              <td className="whitespace-nowrap"><button className="btn-ghost px-2 py-1" title="Editar" onClick={() => editar(x)}><Pencil className="h-4 w-4" /></button> <button className="btn-ghost px-2 py-1" title="Manutenção" onClick={() => actions.manutencao(x.id)}><Wrench className="h-4 w-4" /></button> <button className="btn-ghost px-2 py-1" title="Remover" onClick={() => actions.removerSensor(x.id)}><Trash2 className="h-4 w-4" /></button></td></tr>
+              <td className="whitespace-nowrap"><button className="btn-ghost px-2 py-1" title="Editar" onClick={() => editar(x)}><Pencil className="h-4 w-4" /></button> <button className="btn-ghost px-2 py-1" title="Manutenção" onClick={() => actions.manutencao(x.id)}><Wrench className="h-4 w-4" /></button> <button className="btn-ghost px-2 py-1" title="Remover" onClick={() => { try { actions.removerSensor(x.id); } catch (error) { toast.error(error instanceof Error ? error.message : "Não foi possível remover o ponto."); } }}><Trash2 className="h-4 w-4" /></button></td></tr>
           ))}</tbody></table>
       </div>
     </div>
@@ -380,13 +409,13 @@ export function Regras() {
 }
 
 /* ---------------- RELATÓRIOS ---------------- */
-export function Relatorios() {
+export function Relatorios({ go }: { go: Go }) {
   const s = useStore((x) => x);
   const [area, setArea] = useState("Todas");
   const [dias, setDias] = useState(30);
   const rows = useMemo(() => s.ocorrencias.filter((o) => (area === "Todas" || o.area === area) && o.criadaEm > Date.now() - dias * 86400_000).map((o) => ({
-    ID: o.id, Data: fmt(o.criadaEm), Area: o.area, Praga: o.praga, Severidade: o.severidade, Status: statusLbl[o.status], Responsavel: o.responsavel, SLA: slaStatus(o).status, Acoes: o.acoes.map((a) => a.texto).join(" | "), Evidencias: o.evidencias.length,
-  })), [s.ocorrencias, area, dias]);
+    ID: o.id, Data: fmt(o.criadaEm), Area: o.area, Praga: o.praga, Severidade: o.severidade, Status: statusLbl[o.status], Responsavel: o.responsavel, SLA: slaStatus(o).status, Acoes: o.acoes.map((a) => a.texto).join(" | "), Evidencias: o.evidencias.length, Origem: o.alertaId ?? o.inspecaoId ?? "Manual", Ponto: o.sensorId ?? "—", Inspecoes: s.inspecoes.filter(i => i.ocorrenciaId === o.id).map(i => `${i.id}: ${i.conforme ? "Conforme" : "Não conforme"}`).join(" | "),
+  })), [s.ocorrencias, s.inspecoes, area, dias]);
   return (
     <div className="space-y-4">
       <div className="panel flex flex-wrap items-end gap-3 p-4 print:hidden">
@@ -398,8 +427,8 @@ export function Relatorios() {
       </div>
       <div className="panel p-5">
         <div className="mb-3"><div className="text-lg font-semibold">Relatório de controle de pragas — {s.unidade}</div><div className="text-xs text-muted-foreground">Gerado em {new Date().toLocaleString("pt-BR")} por {currentUser(s).nome} · {area} · últimos {dias} dias</div></div>
-        <div className="overflow-x-auto"><table className="table-x"><thead><tr>{["ID", "Data", "Área", "Praga", "Sev.", "Status", "Responsável", "SLA", "Ações"].map((h) => <th key={h}>{h}</th>)}</tr></thead>
-          <tbody>{rows.map((r) => <tr key={r.ID}><td className="font-mono">{r.ID}</td><td>{r.Data}</td><td>{r.Area}</td><td>{r.Praga}</td><td>{r.Severidade}</td><td>{r.Status}</td><td>{r.Responsavel}</td><td>{r.SLA}</td><td className="text-xs">{r.Acoes || "-"}</td></tr>)}</tbody></table></div>
+        <div className="overflow-x-auto"><table className="table-x"><thead><tr>{["ID", "Data", "Área", "Praga", "Sev.", "Status", "Responsável", "SLA", "Ações", "Origem", "Ponto", "Inspeções"].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+          <tbody>{rows.map((r) => <tr key={r.ID}><td className="font-mono"><Button variant="link" size="sm" onClick={() => go("ocorrencias", r.ID)}>{r.ID}</Button></td><td>{r.Data}</td><td>{r.Area}</td><td>{r.Praga}</td><td>{r.Severidade}</td><td>{r.Status}</td><td>{r.Responsavel}</td><td>{r.SLA}</td><td className="text-xs">{r.Acoes || "-"}</td><td>{r.Origem}</td><td>{r.Ponto}</td><td>{r.Inspecoes || "—"}</td></tr>)}</tbody></table></div>
         {rows.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">Sem ocorrências no filtro selecionado.</p>}
       </div>
     </div>

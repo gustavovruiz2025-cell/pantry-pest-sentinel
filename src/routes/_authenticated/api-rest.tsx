@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, Download, Plug, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { API_ENDPOINTS, openApiSpec, type Endpoint } from "@/lib/compliance";
 import { useLocal } from "@/lib/use-local";
+import { getState, loadState } from "@/lib/pest-store";
 
 export const Route = createFileRoute("/_authenticated/api-rest")({
   head: () => ({ meta: [
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/_authenticated/api-rest")({
 const METODOS = ["GET", "POST", "PUT", "PATCH", "DELETE"];
 
 function Api() {
+  useEffect(() => { loadState(); }, []);
   const [eps, setEps] = useLocal<Endpoint[]>("pestguard-rnf10", [...API_ENDPOINTS]);
   const [f, setF] = useState({ metodo: "GET", caminho: "/api/v1/", descricao: "" });
   const [erro, setErro] = useState("");
@@ -54,6 +56,7 @@ function Api() {
 
     <div className="panel overflow-x-auto p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">Endereços ({eps.length})</h2>
+        <Button variant="outline" onClick={() => { const s = getState(); const data = { demonstracao: true, unidade: s.unidade, exportadoEm: new Date().toISOString(), unidades: s.unidades, sensores: s.sensores, regras: s.regras, alertas: s.alertas, ocorrencias: s.ocorrencias, inspecoes: s.inspecoes, auditoria: s.auditoria }; const a = document.createElement("a"); const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })); a.href = url; a.download = "fluxo-integrado-SIMULACAO.json"; a.click(); URL.revokeObjectURL(url); }}><Download /> Dados integrados (JSON)</Button>
         <Button variant="outline" onClick={baixar}><Download /> Baixar OpenAPI (JSON)</Button></div>
       <table className="table-x"><tbody>{eps.map((e, i) => <tr key={e.metodo + e.caminho}>
         <td className="font-mono">{e.metodo}</td><td className="break-all font-mono">{e.caminho}</td><td>{e.descricao}</td>

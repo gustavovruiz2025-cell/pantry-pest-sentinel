@@ -19,3 +19,4 @@
 # Integração dos módulos
 - [ ] Conectar alertas, ocorrências e inspeções com rastreabilidade e navegação contextual.
 - [ ] Validar o fluxo integrado com permissões preservadas e dados demonstrativos locais.
+- [ ] Mostrar ao usuário o caminho integrado e distinguir automações de decisões humanas.

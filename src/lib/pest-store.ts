@@ -12,15 +12,15 @@ export interface Sensor {
   referencia?: string; instalacao?: string; responsavel?: string;
 }
 export interface Regra { id: string; tipo: TipoSensor; limiar: number; severidade: Severidade; ativa: boolean }
-export interface Alerta { id: string; sensorId: string; ts: number; severidade: Severidade; msg: string; status: "novo" | "reconhecido" | "convertido" }
+export interface Alerta { id: string; sensorId: string; ts: number; severidade: Severidade; msg: string; status: "novo" | "reconhecido" | "convertido"; ocorrenciaId?: string }
 export interface Acao { ts: number; autor: string; texto: string }
 export interface Evidencia { ts: number; autor: string; obs: string; img?: string | undefined }
 export interface Ocorrencia {
   id: string; titulo: string; area: string; sensorId?: string; praga: string; severidade: Severidade;
   status: "aberta" | "em_atendimento" | "concluida"; responsavel: string; criadaEm: number; concluidaEm?: number;
-  acoes: Acao[]; evidencias: Evidencia[];
+  acoes: Acao[]; evidencias: Evidencia[]; alertaId?: string; inspecaoId?: string;
 }
-export interface Inspecao { id: string; area: string; ts: number; autor: string; conforme: boolean; praga: string; obs: string; sincronizada: boolean; img?: string | undefined }
+export interface Inspecao { id: string; area: string; ts: number; autor: string; conforme: boolean; praga: string; obs: string; sincronizada: boolean; img?: string | undefined; ocorrenciaId?: string }
 export interface Auditoria { ts: number; usuario: string; acao: string }
 export interface Usuario { id: string; nome: string; perfil: Perfil; unidade: string }
 export interface Mqtt { ts: number; topic: string; payload: string }
@@ -70,11 +70,11 @@ function seed(): State {
       { id: "r4", tipo: "Ambiental (T/UR)", limiar: 75, severidade: "baixa", ativa: true },
     ],
     alertas: [
-      { id: "A-1001", sensorId: "P006", ts: now - 2 * H, severidade: "critica", msg: "Captura em estação de roedor", status: "convertido" },
+      { id: "A-1001", sensorId: "P006", ts: now - 2 * H, severidade: "critica", msg: "Captura em estação de roedor", status: "convertido", ocorrenciaId: "OC-0001" },
       { id: "A-1002", sensorId: "P007", ts: now - 30 * 60000, severidade: "alta", msg: "Contagem de insetos acima do limiar (7)", status: "novo" },
     ],
     ocorrencias: [
-      { id: "OC-0001", titulo: "Roedor capturado — Depósito A", area: "Depósito A — Grãos", sensorId: "P006", praga: "Roedores", severidade: "critica", status: "em_atendimento", responsavel: "Dedetiza Pro — Marcos", criadaEm: now - 2 * H, acoes: [{ ts: now - H, autor: "Ana Ribeiro", texto: "OS aberta e atribuída à empresa de controle." }], evidencias: [] },
+      { id: "OC-0001", titulo: "Roedor capturado — Depósito A", area: "Depósito A — Grãos", sensorId: "P006", alertaId: "A-1001", praga: "Roedores", severidade: "critica", status: "em_atendimento", responsavel: "Dedetiza Pro — Marcos", criadaEm: now - 2 * H, acoes: [{ ts: now - H, autor: "Ana Ribeiro", texto: "OS aberta e atribuída à empresa de controle." }], evidencias: [] },
       { id: "OC-0002", titulo: "Traça encontrada em palete", area: "Depósito B — Secos", praga: "Traça-dos-cereais", severidade: "media", status: "concluida", responsavel: "Carlos Souza", criadaEm: now - 50 * H, concluidaEm: now - 30 * H, acoes: [{ ts: now - 30 * H, autor: "Carlos Souza", texto: "Palete segregado e área higienizada." }], evidencias: [] },
       { id: "OC-0003", titulo: "Gorgulho em sacaria", area: "Depósito A — Grãos", praga: "Gorgulho", severidade: "alta", status: "aberta", responsavel: "Carlos Souza", criadaEm: now - 11 * H, acoes: [], evidencias: [] },
     ],
@@ -146,7 +146,7 @@ export function slaStatus(o: Ocorrencia, now = Date.now()) {
 export function reincidentes(s: State) {
   const c: Record<string, number> = {};
   s.alertas.forEach((a) => (c[a.sensorId] = (c[a.sensorId] ?? 0) + 1));
-  s.ocorrencias.forEach((o) => o.sensorId && (c[o.sensorId] = (c[o.sensorId] ?? 0) + 1));
+  s.ocorrencias.forEach((o) => { if (o.sensorId && !o.alertaId && !s.alertas.some(a => a.ocorrenciaId === o.id)) c[o.sensorId] = (c[o.sensorId] ?? 0) + 1; });
   return Object.entries(c).filter(([, v]) => v >= 3).map(([k, v]) => ({ sensorId: k, total: v }));
 }
 
@@ -156,11 +156,26 @@ const rawActions = {
   toggleOffline: () => set((s) => ({ offline: !s.offline }), state.offline ? "Conexão restabelecida" : "Modo offline ativado"),
   toggleSim: () => set((s) => ({ simulando: !s.simulando })),
   reset: () => { state = seed(); emit(); },
-  ackAlerta: (id: string) => set((s) => ({ alertas: s.alertas.map((a) => (a.id === id ? { ...a, status: "reconhecido" } : a)) }), `Alerta ${id} reconhecido`),
+  ackAlerta: (id: string) => set((s) => ({ alertas: s.alertas.map((a) => (a.id === id && a.status === "novo" ? { ...a, status: "reconhecido" } : a)) }), `Alerta ${id} reconhecido`),
   alertaParaOcorrencia: (id: string) => {
-    const a = state.alertas.find((x) => x.id === id)!; const sen = state.sensores.find((x) => x.id === a.sensorId)!;
-    const oc: Ocorrencia = { id: uid("OC", state.ocorrencias), titulo: `${a.msg} — ${sen.nome}`, area: sen.area, sensorId: sen.id, praga: sen.tipo === "Estação de roedor" ? "Roedores" : "Insetos", severidade: a.severidade, status: "aberta", responsavel: "Não atribuído", criadaEm: Date.now(), acoes: [], evidencias: [] };
-    set((s) => ({ ocorrencias: [oc, ...s.ocorrencias], alertas: s.alertas.map((x) => (x.id === id ? { ...x, status: "convertido" } : x)) }), `Ocorrência ${oc.id} criada a partir do alerta ${id}`);
+    const a = state.alertas.find((x) => x.id === id);
+    if (!a) throw new Error("Alerta não encontrado.");
+    const linked = state.ocorrencias.find(o => o.alertaId === id || o.id === a.ocorrenciaId);
+    if (linked) return linked.id;
+    if (a.status === "convertido") throw new Error("Este alerta já foi convertido; consulte o histórico de ocorrências.");
+    const sen = state.sensores.find((x) => x.id === a.sensorId);
+    if (!sen) throw new Error("Ponto de monitoramento não encontrado.");
+    const oc: Ocorrencia = { id: uid("OC", state.ocorrencias), titulo: `${a.msg} — ${sen.nome}`, area: sen.area, sensorId: sen.id, alertaId: id, praga: sen.tipo === "Estação de roedor" ? "Roedores" : sen.tipo === "Ambiental (T/UR)" ? "Risco ambiental" : "Insetos", severidade: a.severidade, status: "aberta", responsavel: "Não atribuído", criadaEm: Date.now(), acoes: [], evidencias: [] };
+    set((s) => ({ ocorrencias: [oc, ...s.ocorrencias], alertas: s.alertas.map((x) => (x.id === id ? { ...x, status: "convertido", ocorrenciaId: oc.id } : x)) }), `Ocorrência ${oc.id} criada a partir do alerta ${id} (${sen.id})`);
+    return oc.id;
+  },
+  inspecaoParaOcorrencia: (id: string) => {
+    const ins = state.inspecoes.find(i => i.id === id);
+    if (!ins || ins.conforme) throw new Error("Selecione uma inspeção não conforme.");
+    const linked = state.ocorrencias.find(o => o.inspecaoId === id || o.id === ins.ocorrenciaId);
+    if (linked) return linked.id;
+    const oc: Ocorrencia = { id: uid("OC", state.ocorrencias), titulo: `${ins.praga} — inspeção ${id}`, area: ins.area, praga: ins.praga, severidade: "media", status: "aberta", responsavel: "Não atribuído", criadaEm: Date.now(), inspecaoId: id, acoes: [], evidencias: [{ ts: ins.ts, autor: ins.autor, obs: ins.obs, img: ins.img }] };
+    set(s => ({ ocorrencias: [oc, ...s.ocorrencias], inspecoes: s.inspecoes.map(i => i.id === id ? { ...i, ocorrenciaId: oc.id } : i) }), `Ocorrência ${oc.id} criada a partir da inspeção ${id}`);
     return oc.id;
   },
   novaOcorrencia: (o: Pick<Ocorrencia, "titulo" | "area" | "praga" | "severidade" | "responsavel">, ev?: Evidencia) => {
@@ -170,12 +185,20 @@ const rawActions = {
   atribuir: (id: string, resp: string) => set((s) => ({ ocorrencias: s.ocorrencias.map((o) => (o.id === id ? { ...o, responsavel: resp, status: o.status === "aberta" ? "em_atendimento" : o.status } : o)) }), `Ocorrência ${id} atribuída a ${resp}`),
   addAcao: (id: string, texto: string) => set((s) => ({ ocorrencias: s.ocorrencias.map((o) => (o.id === id ? { ...o, acoes: [...o.acoes, { ts: Date.now(), autor: currentUser(s).nome, texto }] } : o)) }), `Ação corretiva registrada em ${id}`),
   addEvidencia: (id: string, ev: Evidencia) => set((s) => ({ ocorrencias: s.ocorrencias.map((o) => (o.id === id ? { ...o, evidencias: [...o.evidencias, ev] } : o)) }), `Evidência anexada em ${id}`),
-  concluir: (id: string) => set((s) => ({ ocorrencias: s.ocorrencias.map((o) => (o.id === id ? { ...o, status: "concluida", concluidaEm: Date.now() } : o)) }), `Ocorrência ${id} concluída`),
+  concluir: (id: string) => {
+    const oc = state.ocorrencias.find(o => o.id === id);
+    if (!oc || oc.acoes.length === 0) throw new Error("Registre ao menos uma ação corretiva para concluir.");
+    if (oc.status === "concluida") return;
+    set((s) => ({ ocorrencias: s.ocorrencias.map((o) => (o.id === id ? { ...o, status: "concluida", concluidaEm: Date.now() } : o)) }), `Ocorrência ${id} concluída`);
+  },
   novaInspecao: (i: Omit<Inspecao, "id" | "ts" | "autor" | "sincronizada">) => {
+    const oc = i.ocorrenciaId ? state.ocorrencias.find(o => o.id === i.ocorrenciaId) : undefined;
+    if (i.ocorrenciaId && (!oc || oc.area !== i.area)) throw new Error("A inspeção deve pertencer à mesma área da ocorrência.");
     const ins: Inspecao = { ...i, id: `IN-${String(state.inspecoes.length + 1).padStart(3, "0")}`, ts: Date.now(), autor: currentUser().nome, sincronizada: !state.offline };
-    set((s) => ({ inspecoes: [ins, ...s.inspecoes] }), `Inspeção ${ins.id} registrada${ins.sincronizada ? "" : " (offline)"}`);
+    set((s) => ({ inspecoes: [ins, ...s.inspecoes] }), `Inspeção ${ins.id} registrada${oc ? ` para ${oc.id}` : ""}${ins.sincronizada ? "" : " (offline)"}`);
   },
   sincronizar: () => {
+    if (state.offline) throw new Error("Restabeleça a conexão antes de sincronizar.");
     const n = state.inspecoes.filter((i) => !i.sincronizada).length;
     set((s) => ({ inspecoes: s.inspecoes.map((i) => ({ ...i, sincronizada: true })) }), `${n} registro(s) offline sincronizado(s)`);
     return n;
@@ -183,7 +206,10 @@ const rawActions = {
   salvarRegra: (r: Regra) => set((s) => ({ regras: s.regras.map((x) => (x.id === r.id ? r : x)) }), `Regra de alerta (${r.tipo}) alterada: limiar ${r.limiar}, ${r.severidade}`),
   novoSensor: (sn: Omit<Sensor, "bateria" | "online" | "contagem" | "temperatura" | "umidade" | "ultimaLeitura">) => set((s) => ({ sensores: [...s.sensores, { ...sn, bateria: 100, online: true, contagem: 0, temperatura: 24, umidade: 60, ultimaLeitura: Date.now() }] }), `Dispositivo ${sn.id} cadastrado`),
   manutencao: (id: string) => set((s) => ({ sensores: s.sensores.map((x) => (x.id === id ? { ...x, bateria: 100, online: true, contagem: 0 } : x)) }), `Manutenção/troca do dispositivo ${id}`),
-  removerSensor: (id: string) => set((s) => ({ sensores: s.sensores.filter((x) => x.id !== id) }), `Dispositivo ${id} removido`),
+  removerSensor: (id: string) => {
+    if (state.alertas.some(a => a.sensorId === id) || state.ocorrencias.some(o => o.sensorId === id)) throw new Error("Este ponto possui histórico vinculado e não pode ser excluído.");
+    set((s) => ({ sensores: s.sensores.filter((x) => x.id !== id) }), `Dispositivo ${id} removido`);
+  },
   editarSensor: (id: string, p: Partial<Sensor>) => set((s) => ({ sensores: s.sensores.map((x) => (x.id === id ? { ...x, ...p, id } : x)) }), `Dispositivo ${id} editado`),
   setPerfil: (id: string, perfil: Perfil) => set((s) => ({ usuarios: s.usuarios.map((u) => (u.id === id ? { ...u, perfil } : u)) }), `Perfil de usuário alterado para ${perfil}`),
   novoUsuario: (nome: string, perfil: Perfil) => set((s) => ({ usuarios: [...s.usuarios, { id: `u${Date.now()}`, nome, perfil, unidade: s.unidade }] }), `Usuário ${nome} criado`),
@@ -251,7 +277,7 @@ const rawActions = {
 
 const ACTION_PERMISSIONS: Record<string, string> = {
   setUser: "never", setPerfil: "never", novoUsuario: "never", toggleOffline: "registrar", toggleSim: "simulador", reset: "simulador",
-  ackAlerta: "reconhecer", alertaParaOcorrencia: "registrar", novaOcorrencia: "registrar", atribuir: "atribuir", addAcao: "corrigir", addEvidencia: "registrar", concluir: "concluir", novaInspecao: "registrar", sincronizar: "sincronizar",
+  ackAlerta: "reconhecer", alertaParaOcorrencia: "registrar", inspecaoParaOcorrencia: "registrar", novaOcorrencia: "registrar", atribuir: "atribuir", addAcao: "corrigir", addEvidencia: "registrar", concluir: "concluir", novaInspecao: "registrar", sincronizar: "sincronizar",
   salvarRegra: "regras", novoSensor: "dispositivos", manutencao: "dispositivos", removerSensor: "dispositivos", editarSensor: "dispositivos",
   selecionarUnidade: "unidades", addUnidade: "unidades", renomearUnidade: "unidades", removerUnidade: "unidades", addArea: "unidades", renomearArea: "unidades", removerArea: "unidades",
 };
@@ -273,6 +299,7 @@ export function tick(onAlert?: (a: Alerta, s: Sensor) => void) {
 
 // Shared by the operational simulator and isolated local capacity checks.
 export function simulateIoTCycle(input: State, now: number, random: () => number, onAlert?: (a: Alerta, s: Sensor) => void): State {
+  if (input.offline) return input;
   const sensores = input.sensores.map((s) => ({ ...s }));
   const novos: Alerta[] = []; const msgs: Mqtt[] = [];
   const picks = [0, 1, 2].map(() => sensores[Math.floor(random() * sensores.length)]);
@@ -287,7 +314,7 @@ export function simulateIoTCycle(input: State, now: number, random: () => number
     const valor = s.tipo === "Ambiental (T/UR)" ? s.umidade : s.contagem;
     msgs.push({ ts: now, topic: `pest/${input.unidade.replace(/\s/g, "").toLowerCase()}/${s.id}/telemetry`, payload: JSON.stringify({ v: valor, bat: s.bateria, t: s.temperatura }) });
     const regra = input.regras.find((r) => r.tipo === s.tipo && r.ativa);
-    const aberto = input.alertas.some((a) => a.sensorId === s.id && a.status === "novo");
+    const aberto = [...input.alertas, ...novos].some((a) => a.sensorId === s.id && a.status !== "convertido");
     if (regra && valor >= regra.limiar && !aberto && !input.offline) {
       const a: Alerta = { id: `A-${1000 + input.alertas.length + novos.length + 1}`, sensorId: s.id, ts: now, severidade: regra.severidade, status: "novo", msg: s.tipo === "Ambiental (T/UR)" ? `Umidade elevada (${valor}%) favorece infestação` : s.tipo === "Estação de roedor" ? "Captura em estação de roedor" : `Contagem de insetos acima do limiar (${valor})` };
       novos.push(a); onAlert?.(a, s);

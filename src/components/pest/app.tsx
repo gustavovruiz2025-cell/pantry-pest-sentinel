@@ -35,6 +35,7 @@ export function PestApp() {
   const { queryClient } = router.options.context;
   const [ready, setReady] = useState(false);
   const [view, setView] = useState("dashboard");
+  const [contextId, setContextId] = useState<string | undefined>();
   const [open, setOpen] = useState(false);
   const s = useStore((x) => x);
 
@@ -53,7 +54,7 @@ export function PestApp() {
 
   const novos = s.alertas.filter((a) => a.status === "novo").length;
   const pend = s.inspecoes.filter((i) => !i.sincronizada).length;
-  const go = (v: string) => { if (!can(v)) return; setView(v); setOpen(false); window.scrollTo(0, 0); };
+  const go = (v: string, id?: string) => { if (!can(v)) return; setContextId(id); setView(v); setOpen(false); window.scrollTo(0, 0); };
   const current = NAV.find((n) => n.id === view) ?? NAV[0];
   const u = currentUser(s);
 
@@ -106,13 +107,13 @@ export function PestApp() {
         </header>
         <div className="p-4 md:p-8">
           {view === "dashboard" && <Dashboard go={go} />}
-          {view === "mapa" && <Mapa />}
-          {view === "alertas" && <Alertas go={go} />}
-          {view === "ocorrencias" && <Ocorrencias />}
-          {view === "inspecoes" && <Inspecoes />}
+          {view === "mapa" && <Mapa initialId={contextId} go={go} />}
+          {view === "alertas" && <Alertas initialId={contextId} go={go} />}
+          {view === "ocorrencias" && <Ocorrencias initialId={contextId} go={go} />}
+          {view === "inspecoes" && <Inspecoes initialId={contextId} go={go} />}
           {view === "dispositivos" && <Dispositivos />}
           {view === "regras" && <Regras />}
-          {view === "relatorios" && <Relatorios />}
+          {view === "relatorios" && <Relatorios go={go} />}
           {view === "auditoria" && <Auditoria />}
           {view === "usuarios" && can("usuarios") && <Suspense fallback={<p>Carregando usuários…</p>}><AccountManagement /></Suspense>}
           {view === "unidades" && <Unidades />}

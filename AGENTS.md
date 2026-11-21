@@ -14,3 +14,4 @@
 - Availability simulation uses a browser-safe calculation module and a dedicated content route; why: deterministic scenarios can be tested without representing simulated records as production monitoring.
 - Performance simulation uses deterministic browser-safe scenario data in a dedicated route, separate from operational state; why: hypothetical network and concurrent-user results must not be presented as real load tests.
 - Scalability checks use isolated fixtures and the same pure IoT cycle as the operational simulator; why: exercise actual demo processing without mutating user records or claiming broker/production capacity.
+- Operational relationships use explicit alert/inspection/occurrence IDs and contextual selection in the existing workspace; why: preserve traceability and avoid duplicate cases without turning local simulation into production integration.

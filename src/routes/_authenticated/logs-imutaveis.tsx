@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Link2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { chainLogs, verifyChain } from "@/lib/compliance";
 import { useLocal } from "@/lib/use-local";
+import { loadState, useStore } from "@/lib/pest-store";
 
 export const Route = createFileRoute("/_authenticated/logs-imutaveis")({
   head: () => ({ meta: [
@@ -26,13 +27,17 @@ const SEED: Row[] = [
 
 function Logs() {
   const [rows, setRows] = useLocal<Row[]>("pestguard-rnf07", SEED);
+  const operational = useStore(s => s.auditoria);
+  useEffect(() => { loadState(); }, []);
   const [tampered, setTampered] = useState<number | null>(null);
   const [f, setF] = useState({ usuario: "", acao: "" });
   const chain = useMemo(() => {
-    const c = chainLogs(rows);
-    if (tampered !== null && c[tampered]) c[tampered] = { ...c[tampered]!, acao: c[tampered]!.acao + " (ALTERADO)" };
+    const all = [...rows, ...operational].sort((a, b) => a.ts - b.ts);
+    const c = chainLogs(all);
+    const entry = tampered === null ? undefined : c[tampered];
+    if (entry && tampered !== null) c[tampered] = { ...entry, acao: entry.acao + " (ALTERADO)" };
     return { c, r: verifyChain(c) };
-  }, [rows, tampered]);
+  }, [rows, operational, tampered]);
 
   const add = (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,7 +54,7 @@ function Logs() {
         <p className="text-sm text-muted-foreground">Cada registro guarda o código do anterior; qualquer alteração quebra a corrente.</p></div>
       <span className={chain.r.ok ? "tag-ok" : "tag-bad"}>{chain.r.ok ? "Atende (simulado)" : "Não atende"}</span>
     </header>
-    <p role="note" className="my-5 border-l-4 border-warning bg-warning/10 p-4 text-sm">DEMONSTRAÇÃO: registros salvos neste aparelho. Em produção ficariam em armazenamento que não permite apagar.</p>
+    <p role="note" className="my-5 border-l-4 border-warning bg-warning/10 p-4 text-sm">DEMONSTRAÇÃO: inclui a trilha operacional deste aparelho e registros de exemplo. A corrente é recalculada para demonstração; não comprova imutabilidade em produção.</p>
 
     <form onSubmit={add} className="panel mb-6 grid gap-3 p-5 md:grid-cols-[200px_1fr_auto]">
       <input className="rounded border bg-background px-3 py-2 text-sm" placeholder="Usuário" value={f.usuario} onChange={(e) => setF({ ...f, usuario: e.target.value })} />
