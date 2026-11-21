@@ -15,3 +15,7 @@
 - [x] Acrescentar login com senha, nomes e cargos no Lovable Cloud.
 - [x] Restringir telas e ações por cargo e testar os quatro perfis.
 - [x] Atribuir o primeiro Administrador TI à conta confirmada do usuário e verificar o cargo salvo.
+
+# Integração dos módulos
+- [ ] Conectar alertas, ocorrências e inspeções com rastreabilidade e navegação contextual.
+- [ ] Validar o fluxo integrado com permissões preservadas e dados demonstrativos locais.
